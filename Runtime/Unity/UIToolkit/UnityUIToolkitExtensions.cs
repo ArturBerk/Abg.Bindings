@@ -5,7 +5,23 @@ namespace Abg.Bindings
 {
     public static class UnityUIToolkitExtensions
     {
-               
+        public static void SetCommand(this ClickableElement button, ICommand command)
+        {
+            if (button.Clickable is CommandClickable commandClickable) commandClickable.Command = command;
+            else
+            {
+                var buttonClickable = new CommandClickable(button);
+                buttonClickable.Command = command;
+                button.Clickable = buttonClickable;
+            }
+        }
+
+        public static ICommand GetCommand(this ClickableElement button)
+        {
+            if (button.Clickable is CommandClickable commandClickable) return commandClickable.Command;
+            return null;
+        }
+        
         public static void SetCommand(this Button button, ICommand command)
         {
             if (button.clickable is CommandClickable commandClickable) commandClickable.Command = command;
@@ -25,7 +41,7 @@ namespace Abg.Bindings
 
         private class CommandClickable : Clickable
         {
-            private Button button;
+            private VisualElement clickable;
             private ICommand command;
             
             public ICommand Command
@@ -42,12 +58,12 @@ namespace Abg.Bindings
 
             private void CommandOnIsEnabledChanged(bool obj)
             {
-                button.SetEnabled(obj);
+                clickable.SetEnabled(obj);
             }
 
-            public CommandClickable(Button button) : base((Action)null)
+            public CommandClickable(VisualElement clickable) : base((Action)null)
             {
-                this.button = button;
+                this.clickable = clickable;
                 clicked += OnClick;
             }
 

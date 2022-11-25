@@ -21,17 +21,7 @@ namespace Abg.Bindings
         public static void Initialize()
 #endif
         {
-            PropertyBags<TextMeshProUGUI>.Instance = new TMPro_TextMeshProUGUIBag();
-            PropertyBags<Button>.Instance = new UnityEngine_UI_ButtonBag();
-            PropertyBags<TMP_InputField>.Instance = new TMPro_TMP_InputFieldBag();
-            PropertyBags<TMP_Text>.Instance = new TMPro_TMP_TextBag();
-            PropertyBags<UIBehaviour>.Instance = new UnityEngine_EventSystems_UIBehaviourBag();
-            PropertyBags<Graphic>.Instance = new UnityEngine_UI_GraphicBag();
-            PropertyBags<MaskableGraphic>.Instance = new UnityEngine_UI_MaskableGraphicBag();
-            PropertyBags<Selectable>.Instance = new UnityEngine_UI_SelectableBag();
-            PropertyBags<TMP_InputField>.Instance = new TMPro_TMP_InputFieldBag();
-            PropertyBags<TextMeshProUGUI>.Instance = new TMPro_TextMeshProUGUIBag();
-            PropertyBags<Image>.Instance = new UnityEngine_UI_ImageBag();
+            UnityEngine_UI_ButtonBag.ExposeStandardProperties();
 
             ChangeNotification.AddStrategies(
                 new TMP_InputFieldTextChangedStrategy()

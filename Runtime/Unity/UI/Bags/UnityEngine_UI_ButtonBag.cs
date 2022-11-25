@@ -1,20 +1,14 @@
 using Abg.Properties;
+using UnityEngine.UI;
 
 namespace Abg.Bindings
 {
     [UnityEngine.Scripting.PreserveAttribute]
-    internal class UnityEngine_UI_ButtonBag : PropertyBag<UnityEngine.UI.Button>, IStandardPropertyBag<UnityEngine.UI.Button>
+    internal static class UnityEngine_UI_ButtonBag
     {
-        public UnityEngine_UI_ButtonBag() : base(PropertyBags<UnityEngine.UI.Selectable>.GetInstance)
+        public static void ExposeStandardProperties()
         {
-            AddProperties(
-                new SelfProperty<UnityEngine.UI.Button>(),
-                new DelegateProperty<UnityEngine.UI.Button, UnityEngine.UI.Button.ButtonClickedEvent>("onClick",
-                    (UnityEngine.UI.Button container, out UnityEngine.UI.Button.ButtonClickedEvent value) =>
-                        value = container.onClick,
-                    (UnityEngine.UI.Button container, in UnityEngine.UI.Button.ButtonClickedEvent value) =>
-                        container.onClick = value
-                ),
+            PropertyBags<Button>.Instance.AddProperties(
                 new ButtonCommandProperty("command")
             );
         }

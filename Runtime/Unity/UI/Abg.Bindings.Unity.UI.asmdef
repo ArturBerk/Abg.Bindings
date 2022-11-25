@@ -5,7 +5,8 @@
     "Abg.Bindings",
     "UnityEngine.UI",
     "Unity.TextMeshPro",
-    "Abg.Properties"
+    "Abg.Properties",
+    "Abg.Properties.Unity.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

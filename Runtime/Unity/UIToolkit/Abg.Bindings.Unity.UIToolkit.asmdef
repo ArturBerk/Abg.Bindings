@@ -3,7 +3,8 @@
   "rootNamespace": "Abg.Bindings",
   "references": [
     "Abg.Bindings",
-    "Abg.Properties"
+    "Abg.Properties",
+    "Abg.Properties.Unity.UIToolkit"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

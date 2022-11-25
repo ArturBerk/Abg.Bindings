@@ -14,6 +14,11 @@ using UnityEditor;
 [assembly:ExposePropertiesType(typeof(Vector2Int))]
 [assembly:ExposePropertiesType(typeof(Vector3Int))]
 
+[assembly:StandardPropertiesExposed(typeof(PropertyObservableBehaviour))]
+[assembly:StandardPropertiesExposed(typeof(PropertyObservableBase))]
+[assembly:StandardPropertiesExposed(typeof(BindingBase))]
+[assembly:StandardPropertiesExposed(typeof(CollectionBinding))]
+
 namespace Abg.Bindings
 {
     internal static class UnityInitializer
@@ -26,16 +31,7 @@ namespace Abg.Bindings
         public static void Initialize()
 #endif
         {
-            PropertyBags<Object>.Instance = new UnityEngine_ObjectBag();
-            PropertyBags<MonoBehaviour>.Instance = new UnityEngine_MonoBehaviourBag();
-            PropertyBags<Component>.Instance = new UnityEngine_ComponentBag();
-            PropertyBags<Behaviour>.Instance = new UnityEngine_BehaviourBag();
-            PropertyBags<PropertyObservableBehaviour>.Instance = new Abg_Bindings_PropertyObservableBehaviourBag();
-            PropertyBags<PropertyObservableBase>.Instance = new Abg_Bindings_PropertyObservableBaseBag();
-            PropertyBags<BindingBase>.Instance = new Abg_Bindings_BindingBaseBag();
-            PropertyBags<CollectionBinding>.Instance = new Abg_Bindings_CollectionBindingBag();
-            
-            PropertyBags<Transform>.Instance = new UnityEngine_TransformBag();
+            Abg_Bindings_CollectionBindingBag.ExposeStandardProperties();
             
             BindingDiagnostic.LogHandler += OnLog;
         }

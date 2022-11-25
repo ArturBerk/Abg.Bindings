@@ -3,12 +3,11 @@ using Abg.Properties;
 namespace Abg.Bindings
 {
     [UnityEngine.Scripting.PreserveAttribute]
-    internal class Abg_Bindings_CollectionBindingBag : PropertyBag<Abg.Bindings.CollectionBinding>,
-        IStandardPropertyBag<Abg.Bindings.CollectionBinding>
+    internal static class Abg_Bindings_CollectionBindingBag
     {
-        public Abg_Bindings_CollectionBindingBag() : base(PropertyBags<Abg.Bindings.BindingBase>.GetInstance)
+        public static void ExposeStandardProperties()
         {
-            AddProperties(
+            PropertyBags<CollectionBinding>.Instance.AddProperties(
                 new SelfProperty<Abg.Bindings.CollectionBinding>(),
                 new DelegateProperty<Abg.Bindings.CollectionBinding, System.Collections.IList>("Collection",
                     (Abg.Bindings.CollectionBinding container, out System.Collections.IList value) =>

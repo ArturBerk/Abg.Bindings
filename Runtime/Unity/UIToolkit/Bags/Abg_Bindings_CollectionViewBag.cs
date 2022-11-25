@@ -1,14 +1,14 @@
 ﻿using System.Collections;
+using Abg.Properties;
 
 namespace Abg.Bindings
 {
     [UnityEngine.Scripting.PreserveAttribute]
-    internal class Abg_Bindings_CollectionViewBag : Abg.Properties.PropertyBag<Abg.Bindings.CollectionView>
+    internal static class Abg_Bindings_CollectionViewBag
     {
-        public Abg_Bindings_CollectionViewBag() : base(Abg.Properties
-            .PropertyBags<UnityEngine.UIElements.BindableElement>.GetInstance)
+        public static void ExposeStandardProperties()
         {
-            AddProperties(
+            PropertyBags<CollectionView>.Instance.AddProperties(
                 new Abg.Properties.SelfProperty<CollectionView>(),
                 new Abg.Properties.DelegateProperty<CollectionView, IList>("Collection",
                     (CollectionView container, out IList value) => value = container.Collection,
