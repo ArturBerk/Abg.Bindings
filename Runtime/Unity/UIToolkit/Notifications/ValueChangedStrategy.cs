@@ -3,17 +3,33 @@ using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
-    public class ValueChangedStrategy<T> : IChangeNotificationStrategy
+    public class DefaultValueChangedStrategy : IChangeNotificationStrategy
     {
-        public static readonly ValueChangedStrategy<T> Default = new ValueChangedStrategy<T>();
+        public static readonly DefaultValueChangedStrategy Default = new DefaultValueChangedStrategy();
 
         public void Subscribe(object container, string property, Action onChange, ref Disposables disposables)
         {
-            if (!(container is INotifyValueChanged<T> inputField)) return;
-            disposables += new Subscription(inputField, onChange);
+            switch (container)
+            {
+                case INotifyValueChanged<string> field:
+                    disposables += new Subscription<string>(field, onChange);
+                    break;
+                case INotifyValueChanged<bool> field:
+                    disposables += new Subscription<bool>(field, onChange);
+                    break;
+                case INotifyValueChanged<int> field:
+                    disposables += new Subscription<int>(field, onChange);
+                    break;
+                case INotifyValueChanged<float> field:
+                    disposables += new Subscription<float>(field, onChange);
+                    break;
+                case INotifyValueChanged<double> field:
+                    disposables += new Subscription<double>(field, onChange);
+                    break;
+            }
         }
 
-        private class Subscription : IDisposable
+        private class Subscription<T> : IDisposable
         {
             private readonly INotifyValueChanged<T> field;
             private readonly Action onChange;
@@ -42,17 +58,5 @@ namespace Abg.Bindings
                 return $"{field}.{nameof(INotifyValueChanged<T>.value)}";
             }
         }
-    }
-
-    public class StringValueChangedStrategy : ValueChangedStrategy<string>
-    {
-    }
-
-    public class FloatValueChangedStrategy : ValueChangedStrategy<float>
-    {
-    }
-
-    public class IntValueChangedStrategy : ValueChangedStrategy<int>
-    {
     }
 }

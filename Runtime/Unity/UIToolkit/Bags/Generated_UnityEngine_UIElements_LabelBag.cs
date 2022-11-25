@@ -1,15 +1,14 @@
-
-using Abg.Properties;
-
 namespace Abg.Bindings
 {
     [UnityEngine.Scripting.PreserveAttribute]
-    internal class UnityEngine_UIElements_LabelBag : PropertyBag<UnityEngine.UIElements.Label>, IStandardPropertyBag<UnityEngine.UIElements.Label>
+    internal class UnityEngine_UIElements_LabelBag : Abg.Properties.PropertyBag<UnityEngine.UIElements.Label>
     {
-        
-        public UnityEngine_UIElements_LabelBag() : base(PropertyBags<UnityEngine.UIElements.TextElement>.GetInstance)
+        public UnityEngine_UIElements_LabelBag() : base(Abg.Properties.PropertyBags<UnityEngine.UIElements.TextElement>
+            .GetInstance)
         {
-            AddProperties(new SelfProperty<UnityEngine.UIElements.Label>());
+            AddProperties(
+                new Abg.Properties.SelfProperty<UnityEngine.UIElements.Label>()
+            );
         }
     }
 }

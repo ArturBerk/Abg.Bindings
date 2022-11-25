@@ -8,7 +8,7 @@ namespace Abg.Bindings
     {
         [SerializeField] private GameObject template;
         private IList sourceCollection;
-        private List<View> views = new List<View>();
+        private readonly List<View> views = new List<View>();
 
         public override bool ForwardDataContext => false;
 
@@ -17,12 +17,14 @@ namespace Abg.Bindings
             get => sourceCollection;
             set
             {
-                Set(ref sourceCollection, value);
+                if (ReferenceEquals(sourceCollection, value)) return;
+                if (sourceCollection is ICollectionObservable co1) co1.OnChanged -= UpdateBinding;
+                sourceCollection = value;
+                if (sourceCollection is ICollectionObservable co2) co2.OnChanged += UpdateBinding;
                 UpdateBinding();
+                OnPropertyChanged();
             }
         }
-
-        private List<int> existingIndices = new List<int>();
 
         private void UpdateBinding()
         {

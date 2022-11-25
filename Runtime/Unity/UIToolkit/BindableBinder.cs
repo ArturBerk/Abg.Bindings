@@ -1,12 +1,36 @@
-﻿using System.Text.RegularExpressions;
+﻿using System;
+using System.Text.RegularExpressions;
 using Abg.Properties;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
     public static class BindableBinder
     {
-        private static Regex bindingRegex = new Regex(@"\s*([\w\.]*)\s*(<=>|<=|=>|=)\s*([\w\.]*)\s*,{0,1}\s*");
+        private static Regex bindingRegex = new Regex(@"\s*([\w\.]*)\s*(\+=\+|\+=|=\+|=)\s*([\w\.]*)\s*,{0,1}\s*");
+
+        public static void Unbind(this VisualElement ve, bool forward)
+        {
+            var bindable = ve as IBindable;
+            if (bindable != null)
+            {
+                bindable.binding?.Release();
+                bindable.binding = null;
+            }
+
+            if (ve is IBindingBarrier) return;
+            if (forward) ForwardUnbind(ve);
+        }
+
+        private static void ForwardUnbind(VisualElement visualElement)
+        {
+            if (visualElement == null) return;
+            for (int i = 0; i < visualElement.childCount; i++)
+            {
+                Unbind(visualElement[i], true);
+            }
+        }
         
         public static void Bind(this VisualElement ve, object dataContext, bool forwardDataContext)
         {
@@ -17,9 +41,10 @@ namespace Abg.Bindings
                 bindable.binding = null;
             }
 
+            var isBarrier = ve is IBindingBarrier;
             if (dataContext == null)
             {
-                if (forwardDataContext) ForwardBind(ve, dataContext);
+                if (!isBarrier && forwardDataContext) ForwardBind(ve, dataContext);
                 return;
             }
             if (bindable?.bindingPath != null)
@@ -39,49 +64,56 @@ namespace Abg.Bindings
                     startAt = match.Index + match.Length;
 
                     var sourcePropertyPathText = match.Groups[3].Value;
-                    var sourcePropertyPath = sourcePropertyPathText.Contains(".")
+                    var sourcePropertyPath = sourcePropertyPathText.Contains('.')
                         ? new PropertyPath(sourcePropertyPathText.Split('.'))
                         : new PropertyPath(sourcePropertyPathText);
                     var destPropertyPathText = match.Groups[1].Value;
-                    var destPropertyPath = destPropertyPathText.Contains(".")
+                    var destPropertyPath = destPropertyPathText.Contains('.')
                         ? new PropertyPath(destPropertyPathText.Split('.'))
                         : new PropertyPath(destPropertyPathText);
 
                     var bindingType = match.Groups[2].Value;
-                    switch (bindingType)
+                    try
                     {
-                        case "=":
-                            bindable.Transfer(destPropertyPath, dataContext, sourcePropertyPath);
-                            break;
-                        case "<=":
+                        switch (bindingType)
                         {
-                            var b = new Binding();
-                            b.Disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
-                            bindable.binding = b;
-                            break;
+                            case "=":
+                                bindable.Transfer(destPropertyPath, dataContext, sourcePropertyPath);
+                                break;
+                            case "+=":
+                            {
+                                var b = new Binding();
+                                b.Disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
+                                bindable.binding = b;
+                                break;
+                            }
+                            case "=+":
+                            {
+                                var b = new Binding();
+                                b.Disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
+                                bindable.binding = b;
+                                break;
+                            }
+                            case "+=+":
+                            {
+                                var b = new Binding();
+                                b.Disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
+                                b.Disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
+                                bindable.binding = b;
+                                break;
+                            }
                         }
-                        case "=>":
-                        {
-                            var b = new Binding();
-                            b.Disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
-                            bindable.binding = b;
-                            break;
-                        }
-                        case "<=>":
-                        {
-                            var b = new Binding();
-                            b.Disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
-                            b.Disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
-                            bindable.binding = b;
-                            break;
-                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.Log(e);
                     }
                 }
                 if (startAt < bindingPath.Length)
                     BindingDiagnostic.Error($"Error in binding path \'{bindingPath}\'");
             }
 
-            if (forwardDataContext) ForwardBind(ve, dataContext);
+            if (!isBarrier && forwardDataContext) ForwardBind(ve, dataContext);
         }
 
         private static void ForwardBind(VisualElement visualElement, object dataContext)

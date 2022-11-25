@@ -1,15 +1,17 @@
 using Abg.Properties;
+using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
     [UnityEngine.Scripting.PreserveAttribute]
-    internal class UnityEngine_UIElements_VisualElementBag : PropertyBag<UnityEngine.UIElements.VisualElement>, IStandardPropertyBag<UnityEngine.UIElements.VisualElement>
+    internal class
+        UnityEngine_UIElements_VisualElementBag : Abg.Properties.PropertyBag<UnityEngine.UIElements.VisualElement>
     {
-        public UnityEngine_UIElements_VisualElementBag() : base(PropertyBags<UnityEngine.UIElements.Focusable>
-            .GetInstance)
+        public UnityEngine_UIElements_VisualElementBag() : base(Abg.Properties
+            .PropertyBags<UnityEngine.UIElements.Focusable>.GetInstance)
         {
             AddProperties(
-                new SelfProperty<UnityEngine.UIElements.VisualElement>(),
+                new Abg.Properties.SelfProperty<UnityEngine.UIElements.VisualElement>(),
                 new DelegateProperty<UnityEngine.UIElements.VisualElement, System.Object>("userData",
                     (UnityEngine.UIElements.VisualElement container, out System.Object value) =>
                         value = container.userData,
@@ -50,7 +52,13 @@ namespace Abg.Bindings
                 ), new DelegateProperty<UnityEngine.UIElements.VisualElement, System.Boolean>("enabledSelf",
                     (UnityEngine.UIElements.VisualElement container, out System.Boolean value) =>
                         value = container.enabledSelf,
-                    null
+                    (UnityEngine.UIElements.VisualElement container, in System.Boolean value) =>
+                        container.SetEnabled(value)
+                ), new DelegateProperty<UnityEngine.UIElements.VisualElement, System.Boolean>("display",
+                    (UnityEngine.UIElements.VisualElement container, out System.Boolean value) => value =
+                        ((UnityEngine.UIElements.IResolvedStyle)container).display == DisplayStyle.Flex,
+                    (UnityEngine.UIElements.VisualElement container, in System.Boolean value) =>
+                        container.style.display = value ? DisplayStyle.Flex : DisplayStyle.None
                 ), new DelegateProperty<UnityEngine.UIElements.VisualElement, System.Boolean>("visible",
                     (UnityEngine.UIElements.VisualElement container, out System.Boolean value) =>
                         value = container.visible,
