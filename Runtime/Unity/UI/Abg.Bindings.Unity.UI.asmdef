@@ -1,0 +1,19 @@
+{
+  "name": "Abg.Bindings.Unity.UI",
+  "rootNamespace": "Abg.Bindings",
+  "references": [
+    "Abg.Bindings",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "Abg.Properties"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

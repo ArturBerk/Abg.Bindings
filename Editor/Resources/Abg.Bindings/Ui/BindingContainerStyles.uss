@@ -1,0 +1,287 @@
+﻿BindingContainerView {
+    --path-border-radius: 0px;
+    --path-border-width: 1px;
+}
+
+BindingContainerSimpleView {
+    --path-border-radius: 0px;
+    --path-border-width: 1px;
+}
+
+BindingContainerView #container {
+    flex-direction: column;
+}
+
+BindingContainerSimpleView #container {
+    flex-direction: column;
+}
+
+BindingContainerView #control-panel {
+    flex-direction: row;
+}
+
+.BackBox {
+    padding: 7px;
+    background-image: resource("Abg.Bindings/Ui/Textures/BackgroundBox");
+    -unity-slice-bottom: 8;
+    -unity-slice-top: 8;
+    -unity-slice-right: 8;
+    -unity-slice-left: 8;
+}
+
+.ConnectorLeft {
+    position: absolute;
+    top: auto;
+    bottom: auto;
+    left: -2px;
+    width: 10px;
+    height: 20px;
+    background-image: resource("Abg.Bindings/Ui/Textures/ConnectorLeft");
+    -unity-background-image-tint-color: grey;
+}
+
+.ConnectorRight {
+    position: absolute;
+    top: auto;
+    bottom: auto;
+    right: -3px;
+    width: 10px;
+    height: 20px;
+    background-image: resource("Abg.Bindings/Ui/Textures/ConnectorRight");
+    -unity-background-image-tint-color: grey;
+}
+
+PathElement {
+    color: black;
+}
+
+.PathSeparator {
+    color: black;
+}
+
+PathElement:hover {
+    color: white;
+}
+
+.GroupLabel {
+    margin-left: 5px;
+    font-size: 10px;
+}
+
+.Group {
+    -unity-background-image-tint-color: rgba(60,60,60,1);
+}
+
+.unity-foldout__content {
+    margin-left: 0;
+}
+
+.Selected {
+    background-color: rgba(255,255,255,0.1);
+}
+
+.unity-button {
+    margin: -2px;
+    padding: 10px;
+    padding-left: 15px;
+    padding-right: 15px;
+    background-color: rgba(0,0,0,0);
+    border-width: 0;
+    background-image: resource("Abg.Bindings/Ui/Textures/BackgroundBox");
+    -unity-slice-bottom: 8;
+    -unity-slice-top: 8;
+    -unity-slice-right: 8;
+    -unity-slice-left: 8;
+    -unity-background-image-tint-color: rgba(75,75,75,1);
+}
+
+.unity-button:hover {
+    -unity-background-image-tint-color: rgba(100,100,100,1);
+}
+
+.unity-button:active {
+    -unity-background-image-tint-color: rgba(45,45,45,1);
+}
+
+/* BindingDefinitionSimpleView */
+
+BindingDefinitionSimpleView {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    border-color: rgb(30,30,30);
+    border-bottom-width: 1px;
+    /*background-image: resource("Abg.Bindings/Ui/Textures/BackgroundBox");*/
+    /*-unity-slice-bottom: 8;*/
+    /*-unity-slice-top: 8;*/
+    /*-unity-slice-right: 8;*/
+    /*-unity-slice-left: 8;*/
+    /*padding: 5px;*/
+    /*-unity-background-image-tint-color: rgba(60,60,60,1);*/
+}
+
+BindingDefinitionSimpleView #DestContainer { 
+    justify-content: center;    
+}
+
+BindingDefinitionSimpleView #SourceContainer {
+    justify-content: center;
+}
+
+/* BindingComponentView */
+
+BindingComponentView {
+    /*margin-left: -5px;*/
+    flex-direction: row;
+    align-items: center;
+    -unity-background-image-tint-color: limegreen;
+    color: black;
+}
+
+BindingComponentView #Container {
+    flex-direction: row;
+    overflow: hidden;
+}
+
+BindingComponentView .ConnectorLeft {
+    -unity-background-image-tint-color: limegreen;
+}
+
+BindingComponentView .ConnectorRight {
+    -unity-background-image-tint-color: limegreen;
+}
+
+/*BindingComponentView PathElement Label:hover {*/
+/*    color: white;*/
+/*}*/
+
+/* BindingComponentView */
+
+BindingTargetView {
+    /*margin-left: -5px;*/
+    flex-direction: row;
+    align-items: center;
+    -unity-background-image-tint-color: limegreen;
+    color: black;
+}
+
+BindingTargetView #Target {
+    flex-grow: 0;
+    flex-basis: 100px;
+    margin-right: 2px;
+}
+
+BindingTargetView .ConnectorLeft {
+    -unity-background-image-tint-color: limegreen;
+}
+
+BindingTargetView .ConnectorRight {
+    -unity-background-image-tint-color: limegreen;
+}
+
+
+/* BindingPropertyPathView */
+
+BindingPropertyPathView {
+    /*margin-left: -5px;*/
+    flex-direction: row;
+    align-items: center;
+    -unity-background-image-tint-color: cornflowerblue;
+    color: black;
+}
+
+BindingPropertyPathView .ConnectorLeft {
+    -unity-background-image-tint-color: cornflowerblue;
+}
+
+BindingPropertyPathView .ConnectorRight {
+    -unity-background-image-tint-color: cornflowerblue;
+}
+
+BindingPropertyPathView #Container {
+    flex-direction: row;
+    overflow: hidden;
+}
+
+/* BindingPropertyPathSimpleView */
+
+BindingPropertyPathSimpleView {
+    /*margin-left: -5px;*/
+    flex-direction: row;
+    align-items: center;
+    -unity-background-image-tint-color: cornflowerblue;
+    color: black;
+}
+
+BindingPropertyPathSimpleView .ConnectorLeft {
+    -unity-background-image-tint-color: cornflowerblue;
+}
+
+BindingPropertyPathSimpleView .ConnectorRight {
+    -unity-background-image-tint-color: cornflowerblue;
+}
+
+BindingPropertyPathSimpleView #Container {
+    flex-direction: row;
+    overflow: hidden;
+}
+
+
+/* BindingDirectionView */
+
+BindingDirectionView .DirectionButton {
+    margin: -3px;
+    padding: 10px;
+    border-width: 0;
+    /*background-color: rgba(0,0,0,0);*/
+}
+
+BindingDirectionView Button #TwoWay {
+    min-width: 14px;
+    min-height: 14px;
+    background-image: resource("Abg.Bindings/Ui/Textures/TwoWay");
+    -unity-background-image-tint-color: coral;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+BindingDirectionView Button #TwoWay:hover {
+    -unity-background-image-tint-color: tomato;
+}
+
+BindingDirectionView Button #ToSource {
+    min-width: 14px;
+    min-height: 14px;
+    background-image: resource("Abg.Bindings/Ui/Textures/ToSource");
+    -unity-background-image-tint-color: coral;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+BindingDirectionView Button #ToSource:hover {
+    -unity-background-image-tint-color: tomato;
+}
+
+BindingDirectionView Button #ToDestination {
+    min-width: 14px;
+    min-height: 14px;
+    background-image: resource("Abg.Bindings/Ui/Textures/ToDestination");
+    -unity-background-image-tint-color: coral;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+BindingDirectionView Button #ToDestination:hover {
+    -unity-background-image-tint-color: tomato;
+}
+
+BindingDirectionView Button #OneTime {
+    min-width: 14px;
+    min-height: 14px;
+    background-image: resource("Abg.Bindings/Ui/Textures/OneTime");
+    -unity-background-image-tint-color: coral;
+    -unity-background-scale-mode: scale-to-fit;
+    padding: 0px;
+}
+
+BindingDirectionView Button #OneTime:hover {
+    -unity-background-image-tint-color: tomato;
+}

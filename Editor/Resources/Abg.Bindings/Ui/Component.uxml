@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<engine:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:engine="UnityEngine.UIElements"
+    xmlns:abg="Abg.Bindings"
+    xmlns:editor="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd"
+>
+    <abg:PathElement name="Container"/>
+    <engine:VisualElement name="ConnectorLeft" class="ConnectorLeft"/>
+    <engine:VisualElement name="ConnectorRight" class="ConnectorRight"/>
+</engine:UXML>

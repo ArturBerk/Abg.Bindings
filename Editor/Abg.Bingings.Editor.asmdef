@@ -1,0 +1,18 @@
+{
+  "name": "Abg.Bindings.Editor",
+  "rootNamespace": "Abg.Bindings",
+  "references": [
+    "Abg.Properties",
+    "Abg.Bindings",
+    "Abg.Bindings.Unity"
+  ],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
