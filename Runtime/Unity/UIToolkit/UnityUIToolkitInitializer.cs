@@ -7,6 +7,7 @@ using UnityEditor;
 #endif
 
 [assembly:StandardPropertiesExposed(typeof(CollectionView))]
+[assembly:StandardPropertiesExposed(typeof(ClickableElement))]
 
 namespace Abg.Bindings
 {
@@ -22,6 +23,7 @@ namespace Abg.Bindings
         {
             Abg_Bindings_CollectionViewBag.ExposeStandardProperties();
             UnityEngine_UIElements_ButtonBag.ExposeStandardProperties();
+            Abg_Bindings_ClickableElementBag.ExposeStandardProperties();
 
             ChangeNotification.AddStrategies(
                 new DefaultValueChangedStrategy()

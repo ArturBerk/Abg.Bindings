@@ -15,7 +15,7 @@ namespace Abg.Bingings
         private Label countLabel;
         private VisualElement container;
 
-        [MenuItem("Window/Analysis/BindingsDiagnosticWindow")]
+        [MenuItem("Window/Analysis/Abg.Bindings")]
         public static void OpenDemoManual()
         {
             GetWindow<BindingsDiagnosticWindow>().Show();
@@ -31,10 +31,16 @@ namespace Abg.Bingings
             toolbar.Add(countLabel = new Label(subscriptions.Count.ToString()));
             toolbar.Add(new Button(DisposeAll)
             {
-                text = "Dispose"
+                text = "Dispose",
+                style = { flexGrow = 0, flexShrink = 0}
             });
             container = new VisualElement();
-            rootVisualElement.Add(container);
+            var scrollView = new ScrollView(ScrollViewMode.Vertical)
+            {
+                style = { flexGrow = 1 }
+            };
+            scrollView.Add(container);
+            rootVisualElement.Add(scrollView);
 
             BindingDiagnostic.SubscriptionAdded += OnSubscriptionAdded;
             BindingDiagnostic.SubscriptionRemoved += OnSubscriptionRemoved;

@@ -58,7 +58,7 @@ namespace Abg.Bindings
 
         private void UpdateBinding()
         {
-            if (sourceCollection.Count == 0)
+            if (sourceCollection == null || sourceCollection.Count == 0)
             {
                 ClearViews();
                 return;
@@ -152,6 +152,11 @@ namespace Abg.Bindings
             }
             hierarchy.Clear();
             views.Clear();
+        }
+        
+        public void Unbind()
+        {
+            Collection = null;
         }
 
         private struct View

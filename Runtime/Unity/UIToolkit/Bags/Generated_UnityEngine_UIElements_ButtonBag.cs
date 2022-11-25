@@ -9,7 +9,9 @@ namespace Abg.Bindings
         public static void ExposeStandardProperties()
         {
             PropertyBags<Button>.Instance.AddProperties(
-                new ButtonCommandProperty("command")
+                new DelegateProperty<UnityEngine.UIElements.Button, ICommand>("command",
+                    (UnityEngine.UIElements.Button container, out ICommand value) => value = container.GetCommand(),
+                    (UnityEngine.UIElements.Button container, in ICommand value) => container.SetCommand(value))
             );
         }
     }

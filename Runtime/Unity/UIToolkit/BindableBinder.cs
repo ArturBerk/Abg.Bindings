@@ -19,7 +19,11 @@ namespace Abg.Bindings
                 bindable.binding = null;
             }
 
-            if (ve is IBindingBarrier) return;
+            if (ve is IBindingBarrier be)
+            {
+                be.Unbind();
+                return;
+            }
             if (forward) ForwardUnbind(ve);
         }
 
@@ -51,6 +55,8 @@ namespace Abg.Bindings
             {
                 var bindingPath = bindable.bindingPath;
                 var startAt = 0;
+                var disposables = new Disposables();
+                var bindingCount = 0;
                 while (true)
                 {
                     var match = bindingRegex.Match(bindingPath, startAt);
@@ -82,24 +88,21 @@ namespace Abg.Bindings
                                 break;
                             case "+=":
                             {
-                                var b = new Binding();
-                                b.Disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
-                                bindable.binding = b;
+                                disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
+                                bindingCount += 1;
                                 break;
                             }
                             case "=+":
                             {
-                                var b = new Binding();
-                                b.Disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
-                                bindable.binding = b;
+                                disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
+                                bindingCount += 1;
                                 break;
                             }
                             case "+=+":
                             {
-                                var b = new Binding();
-                                b.Disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
-                                b.Disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
-                                bindable.binding = b;
+                                disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
+                                disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
+                                bindingCount += 2;
                                 break;
                             }
                         }
@@ -108,6 +111,11 @@ namespace Abg.Bindings
                     {
                         Debug.Log(e);
                     }
+                }
+
+                if (bindingCount > 0)
+                {
+                    bindable.binding = new Binding(disposables);
                 }
                 if (startAt < bindingPath.Length)
                     BindingDiagnostic.Error($"Error in binding path \'{bindingPath}\'");
@@ -127,8 +135,13 @@ namespace Abg.Bindings
 
         private class Binding : UnityEngine.UIElements.IBinding
         {
-            public Disposables Disposables;
-            
+            private Disposables disposables;
+
+            public Binding(Disposables disposables)
+            {
+                this.disposables = disposables;
+            }
+
             public void PreUpdate()
             {
             }
@@ -139,6 +152,7 @@ namespace Abg.Bindings
 
             public void Release()
             {
+                disposables.Dispose();
             }
         }
     }
