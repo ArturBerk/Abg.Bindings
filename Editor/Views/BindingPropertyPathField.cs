@@ -150,8 +150,6 @@ namespace Abg.Bindings
 
         private void BuildContextMenuForIndex(DropdownMenu menu, int selectedElementIndex)
         {
-            if (!this.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return;
-            
             var containerType = containerTypeProvider?.GetContainerType();
             if (containerType == null) return;
     

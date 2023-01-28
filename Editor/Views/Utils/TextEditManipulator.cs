@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using UnityEngine.UIElements;
 
 namespace Abg.Bindings
@@ -50,9 +51,13 @@ namespace Abg.Bindings
                 setter(e.newValue);
                 target.Remove(editField);
             });
-            editField.RegisterCallback<FocusOutEvent>(e => {
-                setter(editField.value);
-                target.Remove(editField);
+            editField.RegisterCallback<FocusOutEvent>(e =>
+            {
+                target.schedule.Execute(() =>
+                {
+                    if (ReferenceEquals(editField.parent, target))
+                        target.Remove(editField);
+                });
             });
             editField.Q("unity-text-input").Focus();
 

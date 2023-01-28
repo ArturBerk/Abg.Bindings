@@ -12,7 +12,7 @@ namespace Abg.Bindings
         {
             this.filter = filter;
             this.menuBuilder = menuBuilder;
-        }
+        } 
 
         public ContextMenuManipulator(Action<T, DropdownMenu> menuBuilder) : this(
             new ManipulatorActivationFilter { button = MouseButton.RightMouse }, menuBuilder)
@@ -23,7 +23,7 @@ namespace Abg.Bindings
         {
             if (!(target is T)) throw new NotSupportedException();
             target.RegisterCallback<MouseDownEvent>(OnMouseDown);
-            target.RegisterCallback<ContextualMenuPopulateEvent>(OnContextMenuPopulate);
+            target.RegisterCallback<ContextualMenuPopulateEvent>(OnContextMenuPopulate); 
         }
 
         private void OnContextMenuPopulate(ContextualMenuPopulateEvent evt)

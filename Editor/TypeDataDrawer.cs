@@ -16,13 +16,14 @@ namespace Abg.Bindings
                 {
                     flexDirection = FlexDirection.Row,
                     justifyContent = Justify.Center,
-                    alignItems = Align.Center
+                    alignItems = Align.Center,
+                    flexShrink = 1
                 }
             };
             container.AddToClassList("unity-base-field");
             var label = new Label(property.displayName)
             {
-                style = { flexGrow = 0 }
+                style = { flexGrow = 0, flexShrink = 0 }
             };
             label.AddToClassList("unity-text-element");
             label.AddToClassList("unity-base-field__label");
@@ -31,14 +32,16 @@ namespace Abg.Bindings
             SerializedProperty typeFullNameProperty = property.FindPropertyRelative("typeFullName");
             var stringValue = typeFullNameProperty.stringValue;
             var type = Type.GetType(stringValue);
-            var valueLabel = new Label(type?.Name ?? "None")
+            var valueLabel = new TextField()
             {
-                style = { flexGrow = 1}
+                style = { flexGrow = 1, flexShrink = 1, flexWrap = Wrap.Wrap },
+                value = type?.Name ?? "None",
+                isReadOnly = true,
             };
             container.Add(valueLabel);
             var button = new Button()
             {
-                style = { width = 18, height = 18},
+                style = { width = 18, height = 18, flexShrink = 0},
                 text = "<"
             };
             button.clickable = new Clickable(evt =>
@@ -46,9 +49,9 @@ namespace Abg.Bindings
                 var select = new SelectDataContextType(type =>
                 {
                     typeFullNameProperty.stringValue = TypeData.GetFullName(type);
-                    valueLabel.text = type?.Name ?? "None";
+                    valueLabel.value = type?.Name ?? "None";
                     typeFullNameProperty.serializedObject.ApplyModifiedProperties();
-                    container.GetFirstAncestorOfType<IBindingEditorContextProvider>()?.OnTypeDataChanged(property.propertyPath);
+                    container.GetFirstAncestorOfType<IBindingEditorContextProvider>()?.OnTypeDataChanged(type);
                 });
                 select.Width = 200;
                 PopupWindow.Show(((VisualElement)evt.target).worldBound, select);

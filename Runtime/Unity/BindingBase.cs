@@ -16,7 +16,7 @@ namespace Abg.Bindings
 
         [SerializeField] internal BindingContainer bindings;
         [SerializeField] internal TypeData dataContextType;
-        [SerializeField] internal string[] dataContextPath;
+        [SerializeField] internal DataContextPath dataContextPath;
         private object forwardedDataContext;
         private object dataContext;
         private object realDataContext;
@@ -80,7 +80,7 @@ namespace Abg.Bindings
         private void BindRealDataContext(object dataContext)
         {
             realDataContextBinding?.Dispose();
-            if (dataContext == null || dataContextPath == null || dataContextPath.Length == 0)
+            if (dataContext == null || dataContextPath.Elements == null || dataContextPath.Elements.Length == 0)
             {
                 RealDataContext = dataContext;
             }
@@ -89,7 +89,7 @@ namespace Abg.Bindings
                 IPropertyBag sourcePropertyBag = PropertyBags.InstanceForContainer(dataContext.GetType());
                 if (sourcePropertyBag == null)
                     throw new Exception($"Property bag for type {dataContext.GetType()} not defined");
-                var sourcePath = new PropertyPath(dataContextPath);
+                var sourcePath = new PropertyPath(dataContextPath.Elements);
                 var sourceProperty = sourcePropertyBag.GetProperty(sourcePath);
                 var transfer = PropertyTransferer.CreateTransfer(sourceProperty, realDataContextProperty);
                 var binding = new TransferBinding(dataContext, this, transfer);

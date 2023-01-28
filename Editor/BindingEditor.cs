@@ -46,7 +46,18 @@ namespace Abg.Bindings
             return root;
         }
 
-        public Type DataContextType => ((BindingBase)target).dataContextType;
+        public Type DataContextType
+        {
+            get => ((BindingBase)target).dataContextType;
+            set
+            {
+                Undo.RecordObject(target, "Update DataContext type");
+                ((BindingBase)target).dataContextType = value;
+                serializedObject.Update();
+                Repaint();
+                OnTypeDataChanged(value);
+            }
+        }
 
         private class BindingEditorContextProviderWrapper : VisualElement, IBindingEditorContextProvider
         {
@@ -54,20 +65,24 @@ namespace Abg.Bindings
             
             public Component[] Containers => listener.Containers;
 
-            public Type DataContextType => listener.DataContextType;
+            public Type DataContextType
+            {
+                get => listener.DataContextType;
+                set => listener.DataContextType = value;
+            }
 
             public BindingEditorContextProviderWrapper(IBindingEditorContextProvider listener)
             {
                 this.listener = listener;
             }
 
-            public void OnTypeDataChanged(string property)
+            public void OnTypeDataChanged(Type type)
             {
-                listener.OnTypeDataChanged(property);
+                listener.OnTypeDataChanged(type);
             }
         }
 
-        public void OnTypeDataChanged(string property)
+        public void OnTypeDataChanged(Type type)
         {
             var binding = (BindingBase)target;
             ForwardDataContextType(binding, binding.dataContextType);
@@ -75,13 +90,14 @@ namespace Abg.Bindings
 
         private void ForwardDataContextType(BindingBase bindingBase, TypeData dataContextType)
         {
-            if (!bindingBase.ForwardDataContext || (bindingBase.dataContextPath != null && bindingBase.dataContextPath.Length > 0)) return;
+            if (!bindingBase.ForwardDataContext) return;
             Transform bindingTransform = bindingBase.transform;
             for (int i = 0; i < bindingTransform.childCount; i++)
             {
                 Transform child = bindingTransform.GetChild(i);
                 var childBinding = child.GetComponent<BindingBase>();
-                if (childBinding != null)
+                if (childBinding != null && (childBinding.dataContextPath.Elements == null
+                                             || childBinding.dataContextPath.Elements.Length == 0))
                 {
                     Undo.RecordObject(childBinding, "Set DataContext type");
                     childBinding.dataContextType = dataContextType;
@@ -94,8 +110,8 @@ namespace Abg.Bindings
     internal interface IBindingEditorContextProvider
     {
         Component[] Containers { get; }
-        Type DataContextType { get; }
-        void OnTypeDataChanged(string property);
+        Type DataContextType { get; set; }
+        void OnTypeDataChanged(Type type);
     }
 
     internal interface IDataContextTypeProvider
