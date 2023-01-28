@@ -1,13 +1,14 @@
-﻿using System;
-using Abg.Bingings;
+﻿using UnityEditor;
 using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
-    internal class BindingDirectionView : View<IBindingDefinitionPresenter>
+    internal class BindingDirectionField : VisualElement
     {
-        public new class UxmlFactory : UxmlFactory<BindingDirectionView> {}
+        public new class UxmlFactory : UxmlFactory<BindingDirectionField> {}
 
+        private SerializedProperty directionProperty;
+        private SerializedProperty oneTimeProperty;
         private readonly Button changeDirectionButton;
 
         private readonly VisualElement oneTime;
@@ -15,7 +16,19 @@ namespace Abg.Bindings
         private readonly VisualElement toDestination;
         private readonly VisualElement twoWay;
 
-        public BindingDirectionView()
+        private BindingDirection Direction
+        {
+            get => (BindingDirection)directionProperty.enumValueFlag;
+            set => directionProperty.enumValueFlag = (int)value;
+        }
+
+        private bool OneTime
+        {
+            get => oneTimeProperty.boolValue;
+            set => oneTimeProperty.boolValue = value;
+        }
+
+        public BindingDirectionField()
         {
             Assets.DirectionTemplate.CloneTree(this);
             changeDirectionButton = this.Q<Button>();
@@ -25,6 +38,13 @@ namespace Abg.Bindings
             toSource = this.Q<VisualElement>("ToSource");
             toDestination = this.Q<VisualElement>("ToDestination");
             twoWay = this.Q<VisualElement>("TwoWay");
+        }
+
+        public void SetSerializedProperties(SerializedProperty directionProperty, SerializedProperty oneTimeProperty)
+        {
+            this.directionProperty = directionProperty;
+            this.oneTimeProperty = oneTimeProperty;
+            UpdateIndicator();
         }
 
         private void ActivateIndicator(VisualElement visualElement)
@@ -41,41 +61,41 @@ namespace Abg.Bindings
         
         private void OnChangeDirectionClicked()
         {
-            switch (Presenter.Direction)
+            switch (Direction)
             {
                 case BindingDirection.ToDestination:
-                    if (Presenter.OneTime)
+                    if (OneTime)
                     {
-                        Presenter.Direction = BindingDirection.ToDestination;
-                        Presenter.OneTime = false;
+                        Direction = BindingDirection.ToDestination;
+                        OneTime = false;
                     }
                     else
                     {
-                        Presenter.Direction = BindingDirection.ToSource;
-                        Presenter.OneTime = false;
+                        Direction = BindingDirection.ToSource;
+                        OneTime = false;
                     }
                     break;
                 case BindingDirection.ToSource:
-                    Presenter.Direction = BindingDirection.TwoWay;
-                    Presenter.OneTime = false;
+                    Direction = BindingDirection.TwoWay;
+                    OneTime = false;
                     break;
                 case BindingDirection.TwoWay:
-                    Presenter.Direction = BindingDirection.ToDestination;
-                    Presenter.OneTime = true;
+                    Direction = BindingDirection.ToDestination;
+                    OneTime = true;
                     break;
             }
-
+           
+            directionProperty.serializedObject.ApplyModifiedProperties();
             UpdateIndicator();
-            Presenter.Invalidate("Binding direction changed");
         }
 
         private void UpdateIndicator()
         {
-            switch (Presenter.Direction)
+            switch (Direction)
             {
                 case BindingDirection.ToDestination:
-                    ActivateIndicator(Presenter.OneTime ? oneTime : toDestination);
-                    changeDirectionButton.tooltip = Presenter.OneTime ? "One Time" : "To Destination";
+                    ActivateIndicator(OneTime ? oneTime : toDestination);
+                    changeDirectionButton.tooltip = OneTime ? "One Time" : "To Destination";
                     //changeDirectionButton.text = Presenter.OneTime ? "=" : "<=";
                     break;
                 case BindingDirection.ToSource:
@@ -89,11 +109,6 @@ namespace Abg.Bindings
                     //changeDirectionButton.text = "<=>";
                     break;
             }
-        }
-
-        protected override void OnPresenterAttached(IBindingDefinitionPresenter presenter)
-        {
-            UpdateIndicator();
         }
     }
 }

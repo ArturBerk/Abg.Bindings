@@ -8,16 +8,16 @@ using UnityEditor;
 #endif
 
 [assembly:InternalsVisibleTo("Abg.Bindings.Editor")]
-[assembly:ExposePropertiesType(typeof(Vector2))]
-[assembly:ExposePropertiesType(typeof(Vector3))]
-[assembly:ExposePropertiesType(typeof(Vector4))]
-[assembly:ExposePropertiesType(typeof(Vector2Int))]
-[assembly:ExposePropertiesType(typeof(Vector3Int))]
+[assembly:ExposePropertiesForType(typeof(Vector2))]
+[assembly:ExposePropertiesForType(typeof(Vector3))]
+[assembly:ExposePropertiesForType(typeof(Vector4))]
+[assembly:ExposePropertiesForType(typeof(Vector2Int))]
+[assembly:ExposePropertiesForType(typeof(Vector3Int))]
 
-[assembly:StandardPropertiesExposed(typeof(PropertyObservableBehaviour))]
-[assembly:StandardPropertiesExposed(typeof(PropertyObservableBase))]
-[assembly:StandardPropertiesExposed(typeof(BindingBase))]
-[assembly:StandardPropertiesExposed(typeof(CollectionBinding))]
+[assembly:PropertiesExposedForType(typeof(PropertyObservableBehaviour))]
+[assembly:PropertiesExposedForType(typeof(PropertyObservableBase))]
+[assembly:PropertiesExposedForType(typeof(BindingBase))]
+[assembly:PropertiesExposedForType(typeof(CollectionBinding))]
 
 namespace Abg.Bindings
 {

@@ -7,8 +7,8 @@ using UnityEngine.UIElements;
 using UnityEditor;
 #endif
 
-[assembly:StandardPropertiesExposed(typeof(CollectionView))]
-[assembly:StandardPropertiesExposed(typeof(ClickableElement))]
+[assembly:PropertiesExposedForType(typeof(CollectionView))]
+[assembly:PropertiesExposedForType(typeof(ClickableElement))]
 
 namespace Abg.Bindings
 {

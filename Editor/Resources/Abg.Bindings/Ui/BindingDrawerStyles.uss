@@ -1,23 +1,14 @@
-﻿BindingContainerView {
-    --path-border-radius: 0px;
-    --path-border-width: 1px;
-}
-
-BindingContainerSimpleView {
-    --path-border-radius: 0px;
-    --path-border-width: 1px;
-}
-
-BindingContainerView #container {
-    flex-direction: column;
-}
-
-BindingContainerSimpleView #container {
-    flex-direction: column;
-}
-
-BindingContainerView #control-panel {
+﻿BindingDefinitionField {
     flex-direction: row;
+    flex-wrap: wrap;
+}
+
+BindingDefinitionField #DestContainer {
+    justify-content: center;
+}
+
+BindingDefinitionField #SourceContainer {
+    justify-content: center;
 }
 
 .BackBox {
@@ -63,23 +54,6 @@ PathElement:hover {
     color: white;
 }
 
-.GroupLabel {
-    margin-left: 5px;
-    font-size: 10px;
-}
-
-.Group {
-    -unity-background-image-tint-color: rgba(60,60,60,1);
-}
-
-.unity-foldout__content {
-    margin-left: 0;
-}
-
-.Selected {
-    background-color: rgba(255,255,255,0.1);
-}
-
 .unity-button {
     margin: -2px;
     padding: 10px;
@@ -103,35 +77,9 @@ PathElement:hover {
     -unity-background-image-tint-color: rgba(45,45,45,1);
 }
 
-/* BindingDefinitionSimpleView */
+/* BindingTargetField */
 
-BindingDefinitionSimpleView {
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    border-color: rgb(30,30,30);
-    border-bottom-width: 1px;
-    /*background-image: resource("Abg.Bindings/Ui/Textures/BackgroundBox");*/
-    /*-unity-slice-bottom: 8;*/
-    /*-unity-slice-top: 8;*/
-    /*-unity-slice-right: 8;*/
-    /*-unity-slice-left: 8;*/
-    /*padding: 5px;*/
-    /*-unity-background-image-tint-color: rgba(60,60,60,1);*/
-}
-
-BindingDefinitionSimpleView #DestContainer { 
-    justify-content: center;    
-}
-
-BindingDefinitionSimpleView #SourceContainer {
-    justify-content: center;
-}
-
-/* BindingComponentView */
-
-BindingComponentView {
+BindingTargetField {
     /*margin-left: -5px;*/
     flex-direction: row;
     align-items: center;
@@ -139,51 +87,23 @@ BindingComponentView {
     color: black;
 }
 
-BindingComponentView #Container {
-    flex-direction: row;
-    overflow: hidden;
-}
-
-BindingComponentView .ConnectorLeft {
-    -unity-background-image-tint-color: limegreen;
-}
-
-BindingComponentView .ConnectorRight {
-    -unity-background-image-tint-color: limegreen;
-}
-
-/*BindingComponentView PathElement Label:hover {*/
-/*    color: white;*/
-/*}*/
-
-/* BindingComponentView */
-
-BindingTargetView {
-    /*margin-left: -5px;*/
-    flex-direction: row;
-    align-items: center;
-    -unity-background-image-tint-color: limegreen;
-    color: black;
-}
-
-BindingTargetView #Target {
+BindingTargetField #Target {
     flex-grow: 0;
     flex-basis: 100px;
     margin-right: 2px;
 }
 
-BindingTargetView .ConnectorLeft {
+BindingTargetField .ConnectorLeft {
     -unity-background-image-tint-color: limegreen;
 }
 
-BindingTargetView .ConnectorRight {
+BindingTargetField .ConnectorRight {
     -unity-background-image-tint-color: limegreen;
 }
 
+/* BindingPropertyPathField */
 
-/* BindingPropertyPathView */
-
-BindingPropertyPathView {
+BindingPropertyPathField {
     /*margin-left: -5px;*/
     flex-direction: row;
     align-items: center;
@@ -191,53 +111,29 @@ BindingPropertyPathView {
     color: black;
 }
 
-BindingPropertyPathView .ConnectorLeft {
+BindingPropertyPathField .ConnectorLeft {
     -unity-background-image-tint-color: cornflowerblue;
 }
 
-BindingPropertyPathView .ConnectorRight {
+BindingPropertyPathField .ConnectorRight {
     -unity-background-image-tint-color: cornflowerblue;
 }
 
-BindingPropertyPathView #Container {
+BindingPropertyPathField #Container {
     flex-direction: row;
     overflow: hidden;
 }
 
-/* BindingPropertyPathSimpleView */
+/* BindingDirectionField */
 
-BindingPropertyPathSimpleView {
-    /*margin-left: -5px;*/
-    flex-direction: row;
-    align-items: center;
-    -unity-background-image-tint-color: cornflowerblue;
-    color: black;
-}
-
-BindingPropertyPathSimpleView .ConnectorLeft {
-    -unity-background-image-tint-color: cornflowerblue;
-}
-
-BindingPropertyPathSimpleView .ConnectorRight {
-    -unity-background-image-tint-color: cornflowerblue;
-}
-
-BindingPropertyPathSimpleView #Container {
-    flex-direction: row;
-    overflow: hidden;
-}
-
-
-/* BindingDirectionView */
-
-BindingDirectionView .DirectionButton {
+BindingDirectionField .DirectionButton {
     margin: -3px;
     padding: 10px;
     border-width: 0;
     /*background-color: rgba(0,0,0,0);*/
 }
 
-BindingDirectionView Button #TwoWay {
+BindingDirectionField Button #TwoWay {
     min-width: 14px;
     min-height: 14px;
     background-image: resource("Abg.Bindings/Ui/Textures/TwoWay");
@@ -245,11 +141,11 @@ BindingDirectionView Button #TwoWay {
     -unity-background-scale-mode: scale-to-fit;
 }
 
-BindingDirectionView Button #TwoWay:hover {
+BindingDirectionField Button #TwoWay:hover {
     -unity-background-image-tint-color: tomato;
 }
 
-BindingDirectionView Button #ToSource {
+BindingDirectionField Button #ToSource {
     min-width: 14px;
     min-height: 14px;
     background-image: resource("Abg.Bindings/Ui/Textures/ToSource");
@@ -257,11 +153,11 @@ BindingDirectionView Button #ToSource {
     -unity-background-scale-mode: scale-to-fit;
 }
 
-BindingDirectionView Button #ToSource:hover {
+BindingDirectionField Button #ToSource:hover {
     -unity-background-image-tint-color: tomato;
 }
 
-BindingDirectionView Button #ToDestination {
+BindingDirectionField Button #ToDestination {
     min-width: 14px;
     min-height: 14px;
     background-image: resource("Abg.Bindings/Ui/Textures/ToDestination");
@@ -269,11 +165,11 @@ BindingDirectionView Button #ToDestination {
     -unity-background-scale-mode: scale-to-fit;
 }
 
-BindingDirectionView Button #ToDestination:hover {
+BindingDirectionField Button #ToDestination:hover {
     -unity-background-image-tint-color: tomato;
 }
 
-BindingDirectionView Button #OneTime {
+BindingDirectionField Button #OneTime {
     min-width: 14px;
     min-height: 14px;
     background-image: resource("Abg.Bindings/Ui/Textures/OneTime");
@@ -282,6 +178,6 @@ BindingDirectionView Button #OneTime {
     padding: 0px;
 }
 
-BindingDirectionView Button #OneTime:hover {
+BindingDirectionField Button #OneTime:hover {
     -unity-background-image-tint-color: tomato;
 }

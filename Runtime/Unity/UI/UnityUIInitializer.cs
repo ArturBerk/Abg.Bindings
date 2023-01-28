@@ -9,6 +9,9 @@ using UnityEngine.UI;
 using UnityEditor;
 #endif
 
+
+[assembly:PropertiesExposedForType(typeof(Button))]
+
 namespace Abg.Bindings
 {
     internal static class UnityUIInitializer

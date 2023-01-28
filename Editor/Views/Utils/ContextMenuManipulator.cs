@@ -40,6 +40,8 @@ namespace Abg.Bindings
         {
             if (!filter.Matches(evt)) return;
             target.panel.contextualMenuManager.DisplayMenu(evt, target);
+            evt.PreventDefault();
+            evt.StopPropagation();
         }
     }
 }

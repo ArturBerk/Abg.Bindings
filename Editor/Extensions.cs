@@ -1,11 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
     internal static class Extensions
     {
+        public static bool TryGetAncestor<T>(this VisualElement ve, out T bindingEditor) where T : class
+        {
+            bindingEditor = ve.GetFirstAncestorOfType<T>();
+            if (bindingEditor == null)
+            {
+                Debug.LogError($"Ancestor of type {typeof(T)} not found");
+                return false;
+            }
+
+            return true;
+        }
+        
         public static bool IsAncestorOf(this Transform expectedAncestor, Transform expectedDescendant)
         {
             while (expectedDescendant != null)

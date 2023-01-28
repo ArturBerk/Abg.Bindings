@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<engine:UXML
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:engine="UnityEngine.UIElements"
+        xmlns:editor="UnityEditor.UIElements"
+        xmlns:abg="Abg.Bindings"
+        xsi:noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd">
+    <engine:VisualElement name="DestContainer" style="flex-direction: row;">
+        <abg:BindingTargetField name="TargetField" leftConnector="false" rightConnector="true"/>
+        <abg:BindingPropertyPathField name="DestPropertyPathField" leftConnector="true" rightConnector="false"/>
+    </engine:VisualElement>
+    <abg:BindingDirectionField name="DirectionField" style="align-self: center"/>
+    <engine:VisualElement name="SourceContainer">
+        <abg:BindingPropertyPathField name="SourcePropertyPathField" leftConnector="false" rightConnector="false"/>
+    </engine:VisualElement>
+</engine:UXML>
