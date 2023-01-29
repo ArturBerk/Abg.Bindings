@@ -96,8 +96,9 @@ namespace Abg.Bindings
             // targetField.value = component;
             if (target != null)
             {
-                foreach (Component containerComponent in bindingEditor.Containers)
+                //foreach (Component containerComponent in bindingEditor.Containers)
                 {
+                    var containerComponent = bindingEditor.Container;
                     switch (target)
                     {
                         case GameObject go:
@@ -134,10 +135,9 @@ namespace Abg.Bindings
         private bool IsValidTargetObject(Object target)
         {
             if (!this.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return false;
-            var targets = bindingEditor.Containers;
+            var container = bindingEditor.Container;
             var thisTransform = GetTransform(target);
-            return thisTransform != null &&
-                   targets.Any(t => Extensions.IsAncestorOf(t.transform, thisTransform.transform));
+            return thisTransform != null && container.transform.IsAncestorOf(thisTransform.transform);
         }
 
         private void OnDragPerformed(DragPerformEvent evt)
@@ -149,8 +149,13 @@ namespace Abg.Bindings
 
         private void SelectMenuBuilder(ContextualMenuPopulateEvent e)
         {
+            if (!this.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return;
             var targetGameObject = targetProperty.objectReferenceValue is Component c 
                 ? c.gameObject : targetProperty.objectReferenceValue as GameObject;
+            if (targetGameObject == null)
+            {
+                targetGameObject = bindingEditor.Container.gameObject;
+            }
             e.menu.AppendAction("GameObject", Action, ActionStatusCallback, targetGameObject);
             foreach (var component in targetGameObject.GetComponents<Component>())
             {

@@ -3,6 +3,7 @@
   "rootNamespace": "Abg.Bindings",
   "references": [
     "Abg.Bindings",
+    "Abg.Bindings.Unity",
     "UnityEngine.UI",
     "Unity.TextMeshPro",
     "Abg.Properties",

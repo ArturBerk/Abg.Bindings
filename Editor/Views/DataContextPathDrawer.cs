@@ -47,9 +47,7 @@ namespace Abg.Bindings
         private void BuildContextMenu(LabelField target, SerializedProperty serializedProperty, DropdownMenu menu)
         {
             if (!target.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return;
-            if (bindingEditor.Containers.Length == 0) return;
-
-            var targetObject = bindingEditor.Containers[0];
+            var targetObject = bindingEditor.Container;
             if (targetObject.transform.parent == null) return;
             var parentBinding = targetObject.transform.parent.GetComponentInParent<BindingBase>();
 

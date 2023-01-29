@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using Abg.Properties;
 using UnityEngine;
 using UnityEngine.UI;
@@ -140,21 +139,11 @@ namespace Abg.Bindings
         {
         }
 
+#if UNITY_EDITOR
         private void Reset()
         {
-            if (gameObject.TryGetComponent<Button>(out var button))
-            {
-                if (bindings == null) bindings = new BindingContainer();
-                var bindingDefinitions = bindings.BindingDefinitions.ToList();
-                bindingDefinitions.Add(new BindingDefinition
-                {
-                    Direction = BindingDirection.ToDestination,
-                    Target = button,
-                    DestPropertyPath = new BindingPropertyPath { Elements = new[] { "command" } },
-                    OneTime = true
-                });
-                bindings.BindingDefinitions = bindingDefinitions.ToArray();
-            }
+            bindings = DefaultBindings.Apply(bindings, gameObject);
         }
+#endif
     }
 }

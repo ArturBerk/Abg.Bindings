@@ -10,19 +10,19 @@ using UnityEngine.UIElements;
 namespace Abg.Bindings
 {
     [CustomEditor(typeof(BindingBase), true)]
-    internal class BindingEditorContextProvider : Editor, IDataContextTypeProvider, IBindingEditorContextProvider
+    internal class BindingEditor : Editor, IDataContextTypeProvider, IBindingEditorContextProvider
     {
-        public Component[] Containers { get; private set; }
+        public Component Container { get; private set; }
 
         private void OnEnable()
         {
-            Containers = targets.OfType<Component>().ToArray();
+            Container = target as Component;
         }
 
         public override VisualElement CreateInspectorGUI()
         {
             var root = new BindingEditorContextProviderWrapper(this);
-            
+
             var property = serializedObject.GetIterator();
             property.NextVisible(true);
             do
@@ -34,9 +34,9 @@ namespace Abg.Bindings
             var bindingsProperty = serializedObject
                 .FindProperty("bindings")
                 .FindPropertyRelative("bindingDefinitions");
-            
+
             root.Add(new PropertyField(bindingsProperty, null));
-            
+
             // var bindingRoot = (BindingBase)target;
             // root.Add(new BindingContainerSimpleView
             // {
@@ -62,8 +62,8 @@ namespace Abg.Bindings
         private class BindingEditorContextProviderWrapper : VisualElement, IBindingEditorContextProvider
         {
             private readonly IBindingEditorContextProvider listener;
-            
-            public Component[] Containers => listener.Containers;
+
+            public Component Container => listener.Container;
 
             public Type DataContextType
             {
@@ -109,7 +109,7 @@ namespace Abg.Bindings
 
     internal interface IBindingEditorContextProvider
     {
-        Component[] Containers { get; }
+        Component Container { get; }
         Type DataContextType { get; set; }
         void OnTypeDataChanged(Type type);
     }
