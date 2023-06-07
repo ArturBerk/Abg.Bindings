@@ -9,7 +9,7 @@ namespace Abg.Bindings
             for (int i = 0; i < transform.childCount; i++)
             {
                 Transform child = transform.GetChild(i);
-                var childBinding = child.GetComponent<BindingBase>();
+                var childBinding = child.GetComponent<IDataContextForwarder>();
                 if (childBinding != null)
                 {
                     childBinding.ForwardedDataContext = dataContext;

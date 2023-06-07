@@ -74,9 +74,8 @@ namespace Abg.Bindings
 
         protected virtual Transform CreateView()
         {
-            GameObject instantiate = Instantiate(template);
+            GameObject instantiate = Instantiate(template, transform);
             Transform t = instantiate.transform;
-            t.SetParent(transform);
             instantiate.SetActive(true);
             return t;
         }

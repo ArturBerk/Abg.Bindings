@@ -1,12 +1,16 @@
 ﻿using System;
 using Abg.Properties;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Abg.Bindings
 {
+    public interface IDataContextForwarder
+    {
+        object ForwardedDataContext { set; }
+    }
+    
     [DisallowMultipleComponent]
-    public abstract class BindingBase : PropertyObservableBehaviour
+    public abstract class BindingBase : PropertyObservableBehaviour, IDataContextForwarder
     {
         private static readonly IProperty<object> realDataContextProperty = new DelegateProperty<BindingBase, object>(
             new PropertyPath("RealDataContext"),
@@ -26,7 +30,7 @@ namespace Abg.Bindings
 
         public abstract bool ForwardDataContext { get; }
 
-        internal object ForwardedDataContext
+        public object ForwardedDataContext
         {
             set
             {
@@ -59,20 +63,12 @@ namespace Abg.Bindings
             set
             {
                 if (ReferenceEquals(realDataContext, value)) return;
-                if (realDataContext != null)
-                    OnDataContextChangingInternal(realDataContext, value);
+                OnDataContextChangingInternal(realDataContext, value);
+                if (realDataContext != null) OnDataContextUnsetInternal(realDataContext);
                 realDataContext = value;
-                if (realDataContext != null)
-                {
-                    OnDataContextChangedInternal(realDataContext);
-                    if (ForwardDataContext)
-                        transform.ForwardDataContext(realDataContext);
-                }
-                else
-                {
-                    if (ForwardDataContext)
-                        transform.ForwardDataContext(null);
-                }
+                if (realDataContext != null) OnDataContextSetInternal(realDataContext);
+                if (ForwardDataContext)
+                    transform.ForwardDataContext(realDataContext);
             }
         }
 
@@ -103,14 +99,22 @@ namespace Abg.Bindings
 
         private void OnDataContextChangingInternal(object oldDataContext, object newDataContext)
         {
-            bindings?.UnbindProperties();
+            UnbindProperties();
             OnDataContextChanging(oldDataContext, newDataContext);
         }
 
-        private void OnDataContextChangedInternal(object dataContext)
+        private void OnDataContextSetInternal(object dataContext)
         {
-            if (isAlive) bindings?.BindProperties(this, dataContext);
-            OnDataContextChanged(dataContext);
+            if (isAlive)
+            {
+                BindProperties(dataContext);
+            }
+            OnDataContextSet(dataContext);
+        }
+        
+        private void OnDataContextUnsetInternal(object dataContext)
+        {
+            OnDataContextUnset(dataContext);
         }
 
         protected virtual void Start()
@@ -119,24 +123,42 @@ namespace Abg.Bindings
             if (DataContext != null)
             {
                 BindRealDataContext(DataContext);
-                bindings?.BindProperties(this, DataContext);
+                BindProperties(RealDataContext);
             }
         }
 
         private void OnDestroy()
         {
-            bindings?.UnbindProperties();
+            UnbindProperties();
             realDataContextBinding?.Dispose();
             realDataContextBinding = null;
-            OnDataContextChanging(DataContext, null);
+            if (RealDataContext != null)
+            {
+                OnDataContextChangingInternal(RealDataContext, null);
+                OnDataContextUnsetInternal(RealDataContext);
+            }
         }
 
         protected virtual void OnDataContextChanging(object oldDataContext, object newDataContext)
         {
         }
 
-        protected virtual void OnDataContextChanged(object dataContext)
+        protected virtual void OnDataContextSet(object dataContext)
         {
+        }
+
+        protected virtual void OnDataContextUnset(object dataContext)
+        {
+        }
+
+        protected virtual void BindProperties(object dataContext)
+        {
+            bindings?.BindProperties(this, RealDataContext);
+        }
+
+        protected virtual void UnbindProperties()
+        {
+            bindings?.UnbindProperties();
         }
 
 #if UNITY_EDITOR

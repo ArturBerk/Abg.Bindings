@@ -44,6 +44,12 @@ namespace Abg.Bindings
         {
             this.directionProperty = directionProperty;
             this.oneTimeProperty = oneTimeProperty;
+            if (Direction == BindingDirection.None)
+            {
+                Direction = BindingDirection.ToDestination;
+                OneTime = false;
+                directionProperty.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            }
             UpdateIndicator();
         }
 
@@ -82,6 +88,10 @@ namespace Abg.Bindings
                 case BindingDirection.TwoWay:
                     Direction = BindingDirection.ToDestination;
                     OneTime = true;
+                    break;
+                default:
+                    Direction = BindingDirection.ToDestination;
+                    OneTime = false;
                     break;
             }
            

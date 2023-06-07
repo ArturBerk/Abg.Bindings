@@ -1,12 +1,13 @@
 ﻿using Abg.Bindings;
 using Abg.Properties;
 using UnityEngine;
-
+using UnityEngine.Scripting;
 using UnityEngine.UIElements;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
 
+[assembly:AlwaysLinkAssembly]
 [assembly:PropertiesExposedForType(typeof(CollectionView))]
 [assembly:PropertiesExposedForType(typeof(ClickableElement))]
 

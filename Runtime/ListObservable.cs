@@ -4,17 +4,18 @@ using System.Collections.Generic;
 
 namespace Abg.Bindings
 {
-    public class ListObservable<T> : IList<T>, IList, ICollectionObservable
+    public class ListObservable<T> : IList<T>, IReadOnlyList<T>, IList, ICollectionObservable
     {
-        private readonly List<T> internalCollection = new List<T>();
+        private readonly List<T> internalCollection;
 
         public ListObservable()
         {
+            internalCollection = new List<T>();
         }
 
         public ListObservable(IEnumerable<T> initializeWithCollection)
         {
-            internalCollection.AddRange(initializeWithCollection);
+            internalCollection = new List<T>(initializeWithCollection);
         }
 
         public IEnumerator<T> GetEnumerator()
@@ -157,6 +158,12 @@ namespace Abg.Bindings
             {
                 this.list = list;
                 hasChanges = false;
+            }
+
+            public void Clear()
+            {
+                hasChanges = hasChanges || list.internalCollection.Count > 0;
+                list.internalCollection.Clear();
             }
 
             public void Add(T value)
