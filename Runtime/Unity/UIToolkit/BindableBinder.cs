@@ -8,7 +8,11 @@ namespace Abg.Bindings
 {
     public static class BindableBinder
     {
-        private static Regex bindingRegex = new Regex(@"\s*([\w\.]*)\s*(\+=\+|\+=|=\+|=)\s*([\w\.]*)\s*,{0,1}\s*");
+        private static Regex bindingRegex =
+            new Regex(@"\s*([\w\.]*)\s*(\+=\+|\+=|=\+|=)\s*([\w\.]*)\s*(\((.+)\)){0,1},{0,1}");
+
+        private static Regex bindingParameterRegex = new Regex(@"\s*([\w\.]*)\s*\=([^,]+),{0,1}");
+
 
         public static void Unbind(this VisualElement ve, bool forward)
         {
@@ -24,6 +28,7 @@ namespace Abg.Bindings
                 be.Unbind();
                 return;
             }
+
             if (forward) ForwardUnbind(ve);
         }
 
@@ -35,7 +40,7 @@ namespace Abg.Bindings
                 Unbind(visualElement[i], true);
             }
         }
-        
+
         public static void Bind(this VisualElement ve, object dataContext, bool forwardDataContext)
         {
             var bindable = ve as IBindable;
@@ -51,57 +56,43 @@ namespace Abg.Bindings
                 if (!isBarrier && forwardDataContext) ForwardBind(ve, dataContext);
                 return;
             }
+
             if (bindable?.bindingPath != null)
             {
                 var bindingPath = bindable.bindingPath;
-                var startAt = 0;
+                var parser = new BindingParser(bindingPath);
                 var disposables = new Disposables();
                 var bindingCount = 0;
-                while (true)
+                while (parser.TryParse(out var bindingDefinition))
                 {
-                    var match = bindingRegex.Match(bindingPath, startAt);
-                    // if (match.Index != startAt)
-                    // {
-                    //     BindingDiagnostic.Error($"Error in binding path \'{bindingPath}\'");
-                    //     break;
-                    // }
-
-                    if (!match.Success) break;
-                    startAt = match.Index + match.Length;
-
-                    var sourcePropertyPathText = match.Groups[3].Value;
-                    var sourcePropertyPath = sourcePropertyPathText.Contains('.')
-                        ? new PropertyPath(sourcePropertyPathText.Split('.'))
-                        : new PropertyPath(sourcePropertyPathText);
-                    var destPropertyPathText = match.Groups[1].Value;
-                    var destPropertyPath = destPropertyPathText.Contains('.')
-                        ? new PropertyPath(destPropertyPathText.Split('.'))
-                        : new PropertyPath(destPropertyPathText);
-
-                    var bindingType = match.Groups[2].Value;
                     try
                     {
-                        switch (bindingType)
+                        switch (bindingDefinition.BindingType)
                         {
                             case "=":
-                                bindable.Transfer(destPropertyPath, dataContext, sourcePropertyPath);
+                                bindable.Transfer(bindingDefinition.DestinationPath, dataContext, 
+                                    bindingDefinition.SourcePath, bindingDefinition.Parameters);
                                 break;
                             case "+=":
                             {
-                                disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
+                                disposables += bindable.Bind(bindingDefinition.DestinationPath, dataContext, 
+                                    bindingDefinition.SourcePath, bindingDefinition.Parameters);
                                 bindingCount += 1;
                                 break;
                             }
                             case "=+":
                             {
-                                disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
+                                disposables += dataContext.Bind(bindingDefinition.SourcePath, bindable, 
+                                    bindingDefinition.DestinationPath, bindingDefinition.Parameters);
                                 bindingCount += 1;
                                 break;
                             }
                             case "+=+":
                             {
-                                disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath);
-                                disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath);
+                                disposables += bindable.Bind(bindingDefinition.DestinationPath, dataContext, 
+                                    bindingDefinition.SourcePath, bindingDefinition.Parameters);
+                                disposables += dataContext.Bind(bindingDefinition.SourcePath, bindable, 
+                                    bindingDefinition.DestinationPath, bindingDefinition.Parameters);
                                 bindingCount += 2;
                                 break;
                             }
@@ -113,12 +104,97 @@ namespace Abg.Bindings
                     }
                 }
 
+                if (!parser.IsEnd)
+                    BindingDiagnostic.Error($"Error in binding path \'{bindingPath}\'");
+                
+                // var startAt = 0;
+                // while (true)
+                // {
+                //     var match = bindingRegex.Match(bindingPath, startAt);
+                //     // if (match.Index != startAt)
+                //     // {
+                //     //     BindingDiagnostic.Error($"Error in binding path \'{bindingPath}\'");
+                //     //     break;
+                //     // }
+                //
+                //     if (!match.Success) break;
+                //     startAt = match.Index + match.Length;
+                //
+                //     var sourcePropertyPathText = match.Groups[3].Value;
+                //     var sourcePropertyPath = sourcePropertyPathText.Contains('.')
+                //         ? new PropertyPath(sourcePropertyPathText.Split('.'))
+                //         : new PropertyPath(sourcePropertyPathText);
+                //     var destPropertyPathText = match.Groups[1].Value;
+                //     var destPropertyPath = destPropertyPathText.Contains('.')
+                //         ? new PropertyPath(destPropertyPathText.Split('.'))
+                //         : new PropertyPath(destPropertyPathText);
+                //     var bindingParameters = default(BindingParameters);
+                //     if (match.Groups[4].Success)
+                //     {
+                //         var parametersString = match.Groups[5].Value;
+                //         var startAtParameter = 0;
+                //         while (true)
+                //         {
+                //             var matchParameter = bindingRegex.Match(parametersString, startAtParameter);
+                //             if (!matchParameter.Success) break;
+                //             startAtParameter = matchParameter.Index + matchParameter.Length;
+                //
+                //             var parameterName = matchParameter.Groups[1].Value;
+                //             var parameterValue = matchParameter.Groups[2].Value;
+                //             
+                //             bindingParameters.Set(parameterName, parameterValue);
+                //         }
+                //             
+                //         if (startAtParameter < parametersString.Length)
+                //             BindingDiagnostic.Error($"Error in binding parameters \'{bindingPath}\'");
+                //     }
+                //
+                //     var bindingType = match.Groups[2].Value;
+                //     try
+                //     {
+                //         switch (bindingType)
+                //         {
+                //             case "=":
+                //                 bindable.Transfer(destPropertyPath, dataContext, sourcePropertyPath, bindingParameters);
+                //                 break;
+                //             case "+=":
+                //             {
+                //                 disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath,
+                //                     bindingParameters);
+                //                 bindingCount += 1;
+                //                 break;
+                //             }
+                //             case "=+":
+                //             {
+                //                 disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath,
+                //                     bindingParameters);
+                //                 bindingCount += 1;
+                //                 break;
+                //             }
+                //             case "+=+":
+                //             {
+                //                 disposables += bindable.Bind(destPropertyPath, dataContext, sourcePropertyPath,
+                //                     bindingParameters);
+                //                 disposables += dataContext.Bind(sourcePropertyPath, bindable, destPropertyPath,
+                //                     bindingParameters);
+                //                 bindingCount += 2;
+                //                 break;
+                //             }
+                //         }
+                //     }
+                //     catch (Exception e)
+                //     {
+                //         Debug.Log(e);
+                //     }
+                // }
+
                 if (bindingCount > 0)
                 {
                     bindable.binding = new Binding(disposables);
                 }
-                if (startAt < bindingPath.Length)
-                    BindingDiagnostic.Error($"Error in binding path \'{bindingPath}\'");
+
+                // if (startAt < bindingPath.Length)
+                //     BindingDiagnostic.Error($"Error in binding path \'{bindingPath}\'");
             }
 
             if (!isBarrier && forwardDataContext) ForwardBind(ve, dataContext);

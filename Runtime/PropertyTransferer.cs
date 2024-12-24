@@ -9,7 +9,7 @@ namespace Abg.Bindings
         private static readonly ThreadLocal<PropertyTransferer> binder =
             new ThreadLocal<PropertyTransferer>(() => new PropertyTransferer());
 
-        public static IValueTransfer CreateTransfer(IProperty source, IProperty destination)
+        public static IValueTransfer CreateTransfer(IProperty source, IProperty destination, BindingParameters parameters)
         {
             if (source.ValueType != destination.ValueType)
             {
@@ -25,6 +25,7 @@ namespace Abg.Bindings
                 {
                     PropertyTransferer propertyTransferer = binder.Value;
                     propertyTransferer.mode = Mode.ToString;
+                    propertyTransferer.toStringFormat = parameters.GetOrDefault<string>("Format");
                     propertyTransferer.sourceProperty = destination;
                     source.Handle(propertyTransferer);
                     return propertyTransferer.transfer;
@@ -63,6 +64,7 @@ namespace Abg.Bindings
         private IProperty sourceProperty;
         private IValueTransfer transfer;
         private Mode mode = Mode.Direct;
+        private string toStringFormat;
 
         public void Handle<TValue>(IProperty<TValue> destination)
         {
@@ -78,7 +80,7 @@ namespace Abg.Bindings
                     transfer = new ToObjectTransfer<TValue>(destination, (IProperty<object>)sourceProperty);
                     break;
                 case Mode.ToString:
-                    transfer = new ToStringTransfer<TValue>(destination, (IProperty<string>)sourceProperty);
+                    transfer = new ToStringTransfer<TValue>(destination, (IProperty<string>)sourceProperty, toStringFormat);
                     break;
                 case Mode.Cast:
                     transfer = CastTransferer<TValue>.CreateCastTransfer(sourceProperty, destination);

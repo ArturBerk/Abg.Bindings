@@ -23,6 +23,8 @@ namespace Abg.Bindings
                 this.propertyObservable = propertyObservable;
                 this.onChange = onChange;
                 this.propertyName = propertyName;
+                if (this.propertyName.Contains('.'))
+                    this.propertyName = this.propertyName.Substring(0, this.propertyName.IndexOf('.'));
                 propertyObservable.PropertyChanged += OnPropertyChanged;
                 BindingDiagnostic.RegisterSubscription(this);
             }

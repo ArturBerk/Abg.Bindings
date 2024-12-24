@@ -57,12 +57,12 @@ namespace Abg.Bindings
                         if (bindingDefinition.OneTime)
                         {
                             target.Transfer(new PropertyPath(bindingDefinition.DestPropertyPath.Elements),
-                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements));
+                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements), default);
                         }
                         else
                         {
                             bindings += target.Bind(new PropertyPath(bindingDefinition.DestPropertyPath.Elements),
-                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements));
+                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements), default);
                         }
                     }
 
@@ -71,12 +71,12 @@ namespace Abg.Bindings
                         if (bindingDefinition.OneTime)
                         {
                             source.Transfer(new PropertyPath(bindingDefinition.SourcePropertyPath.Elements),
-                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements));
+                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements), default);
                         }
                         else
                         {
                             bindings += source.Bind(new PropertyPath(bindingDefinition.SourcePropertyPath.Elements),
-                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements));
+                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements), default);
                         }
                     }
                 } 

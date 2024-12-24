@@ -86,7 +86,7 @@ namespace Abg.Bindings
                     throw new Exception($"Property bag for type {dataContext.GetType()} not defined");
                 var sourcePath = new PropertyPath(dataContextPath.Elements);
                 var sourceProperty = sourcePropertyBag.GetProperty(sourcePath);
-                var transfer = PropertyTransferer.CreateTransfer(sourceProperty, realDataContextProperty);
+                var transfer = PropertyTransferer.CreateTransfer(sourceProperty, realDataContextProperty, default);
                 var binding = new TransferBinding(dataContext, this, transfer);
                 realDataContextBinding = binding;
 
