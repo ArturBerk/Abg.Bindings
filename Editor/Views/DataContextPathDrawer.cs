@@ -152,7 +152,11 @@ namespace Abg.Bindings
                 area.styleSheets.Add(Assets.BindingDrawerStyles);
                 area.AddToClassList("BackBox");
                 area.AddToClassList("PropertyPath");
-                var label = new Label(text) {name = "FieldLabel"};
+                var label = new Label(text)
+                {
+                    name = "FieldLabel",
+                    style = { minHeight = 14}
+                };
                 label.AddToClassList("PathSeparator");
                 area.Add(label);
                 return area;

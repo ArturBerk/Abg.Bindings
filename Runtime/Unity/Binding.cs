@@ -5,13 +5,13 @@ namespace Abg.Bindings
 {
     public class Binding : BindingBase
     {
-        [SerializeField] internal bool forwardDataContext = true;
+        [SerializeField] internal bool forwardDataContext = false;
         public override bool ForwardDataContext => forwardDataContext;
     }
     
     public abstract class Binding<T> : BindingBase
     {
-        [SerializeField] internal bool forwardDataContext = true;
+        [SerializeField] internal bool forwardDataContext = false;
         public override bool ForwardDataContext => forwardDataContext;
 
         public new T DataContext => (T)base.DataContext; 

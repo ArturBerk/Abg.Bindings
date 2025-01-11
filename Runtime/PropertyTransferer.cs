@@ -47,6 +47,15 @@ namespace Abg.Bindings
                     destination.Handle(propertyTransferer);
                     return propertyTransferer.transfer;
                 }
+                if (destination.ValueType.IsEnum && source.ValueType == Enum.GetUnderlyingType(destination.ValueType)
+                         || source.ValueType.IsEnum && destination.ValueType == Enum.GetUnderlyingType(source.ValueType))
+                {
+                        PropertyTransferer propertyTransferer = binder.Value;
+                        propertyTransferer.mode = Mode.Cast;
+                        propertyTransferer.sourceProperty = source;
+                        destination.Handle(propertyTransferer);
+                        return propertyTransferer.transfer;
+                }
                 
                 throw new BindingException(
                     $"Cant bind property {source.ContainerType}.{source.Path} ({source.ValueType}) to {destination.ContainerType}.{destination.Path} ({destination.ValueType})");

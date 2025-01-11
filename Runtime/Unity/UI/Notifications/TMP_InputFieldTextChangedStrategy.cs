@@ -10,7 +10,7 @@ namespace Abg.Bindings
         
         public void Subscribe(object container, string property, Action onChange, ref Disposables disposables)
         {
-            if (!(container is TMP_InputField inputField)) return;
+            if (!(container is TMP_InputField inputField) || property != "text") return;
             disposables += new Subscription(inputField, onChange);
         }
 

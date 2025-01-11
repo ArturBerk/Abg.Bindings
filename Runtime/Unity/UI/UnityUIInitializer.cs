@@ -37,6 +37,7 @@ namespace Abg.Bindings
 
             ChangeNotification.AddStrategies(
                 new TMP_InputFieldTextChangedStrategy(),
+                new ToggleIsOnChangedStrategy(),
                 new UnityEngine_UI_SliderChangedStrategy()
             );
         }
