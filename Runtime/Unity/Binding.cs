@@ -14,7 +14,11 @@ namespace Abg.Bindings
         [SerializeField] internal bool forwardDataContext = false;
         public override bool ForwardDataContext => forwardDataContext;
 
-        public new T DataContext => (T)base.DataContext; 
+        public new T DataContext 
+		{
+			get => (T)base.DataContext;
+			set => base.DataContext = value;
+		}
 
         protected override void OnDataContextChanging(object oldDataContext, object newDataContext)
         {
