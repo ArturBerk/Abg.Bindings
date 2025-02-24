@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Abg.Properties;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
@@ -11,15 +12,15 @@ namespace Abg.Bindings
     {
         private readonly SearchField searchField;
         private readonly TreeView treeView;
-        
+
         bool m_ShouldClose;
 
         public float Width { get; set; }
 
         public SelectDataContextType(Action<Type> flowletTypeSelected)
         {
-            var types = TypeCache.GetTypesWithAttribute<ExposePropertiesAttribute>();
-            
+            var types = TypeCache.GetTypesWithAttribute<BindingTargetAttribute>();
+
             searchField = new SearchField();
             treeView = new DataContextTypesTreeView(types, flowletTypeSelected);
         }
@@ -39,7 +40,8 @@ namespace Abg.Bindings
             const int searchHeight = 20;
             const int remainTop = topPadding + searchHeight + border;
             var searchRect = new Rect(border, topPadding, rect.width - border * 2, searchHeight);
-            var remainingRect = new Rect(border, topPadding + searchHeight + border, rect.width - border * 2, rect.height - remainTop - border);
+            var remainingRect = new Rect(border, topPadding + searchHeight + border, rect.width - border * 2,
+                rect.height - remainTop - border);
 
             treeView.searchString = searchField.OnGUI(searchRect, treeView.searchString);
             treeView.OnGUI(remainingRect);
@@ -63,19 +65,19 @@ namespace Abg.Bindings
 
         public void ForceClose() => m_ShouldClose = true;
     }
-    
+
     internal class DataContextTypesTreeViewItem : TreeViewItem
     {
         public Type Type { get; set; }
 
-        public DataContextTypesTreeViewItem(Type property, int id, int depth) :
+        public DataContextTypesTreeViewItem(Type property, string displayName, int id, int depth) :
             base(id, depth)
         {
             Type = property;
-            displayName = property.Name;
+            this.displayName = displayName;
         }
     }
-    
+
     internal class DataContextTypesTreeView : TreeView
     {
         private readonly TypeCache.TypeCollection overrides;
@@ -83,7 +85,7 @@ namespace Abg.Bindings
 
         public TreeViewItem Root { get; private set; }
 
-        public DataContextTypesTreeView(TypeCache.TypeCollection overrides, 
+        public DataContextTypesTreeView(TypeCache.TypeCollection overrides,
             Action<Type> selectionHandler) : base(new TreeViewState())
         {
             this.overrides = overrides;
@@ -102,17 +104,61 @@ namespace Abg.Bindings
             var id = 1;
 
             Root.AddChild(new TreeViewItem(id++, 0, "None"));
-            foreach (var @override in overrides)
+
+            // var groups = new (TreeViewItem, string, Type)[overrides.Count];
+            var groupItems = new Dictionary<string, TreeViewItem>();
+            for (var index = 0; index < overrides.Count; index++)
             {
-                var t = new DataContextTypesTreeViewItem(@override, id++, 0);
-                Root.AddChild(t);
+                var o = overrides[index];
+                var a = o.GetCustomAttribute<BindingTargetAttribute>();
+                if (a.Path == null)
+                {
+                    var t = new DataContextTypesTreeViewItem(o, o.Name, id++, 0);
+                    Root.AddChild(t);
+                    continue;
+                }
+
+                var split = a.Path.Split('/');
+                var group = default(TreeViewItem);
+                for (int i = 0; i < split.Length; i++)
+                {
+                    if (groupItems.TryGetValue(split[i], out var currentGroup))
+                    {
+                        group = currentGroup;
+                        continue;
+                    }
+
+                    var newGroup = new TreeViewItem(id++, 0, split[i]);
+                    groupItems.Add(split[i], newGroup);
+                    if (group != null)
+                        group.AddChild(newGroup);
+                    else
+                        Root.AddChild(newGroup);
+                    group = newGroup;
+                }
+
+                var t1 = new DataContextTypesTreeViewItem(o, o.Name, id++, 0);
+                if (group != null)
+                    group.AddChild(t1);
+                else
+                    Root.AddChild(t1);
             }
+
+            // foreach (var group in groups)
+            // {
+            //     var t = new DataContextTypesTreeViewItem(group.Item3, group.Item2, id++, 0);
+            //
+            //     if (group.Item1 != null)
+            //         group.Item1.AddChild(t);
+            //     else
+            //         Root.AddChild(t);
+            // }
 
             SetupDepthsFromParentsAndChildren(Root);
 
             return Root;
         }
-        
+
         protected override void SelectionChanged(IList<int> selectedIds)
         {
             if (selectedIds.Count == 0)
