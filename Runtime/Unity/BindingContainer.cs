@@ -13,6 +13,7 @@ namespace Abg.Bindings
         [SerializeField] public BindingPropertyPath DestPropertyPath;
         [SerializeField] public BindingDirection Direction = BindingDirection.ToDestination;
         [SerializeField] public bool OneTime;
+        [SerializeReference] public IValueConverter Converter;
     }
 
     [Serializable]
@@ -50,6 +51,10 @@ namespace Abg.Bindings
                 var target = bindingDefinition.Target;
                 if (target == null && container is Object o) target = o;
                 if (target == null) continue;
+
+                var parameters = default(BindingParameters);
+                if (bindingDefinition.Converter != null) parameters.Converter = bindingDefinition.Converter;
+
                 try
                 {
                     if ((bindingDefinition.Direction & BindingDirection.ToDestination) > 0)
@@ -57,12 +62,12 @@ namespace Abg.Bindings
                         if (bindingDefinition.OneTime)
                         {
                             target.Transfer(new PropertyPath(bindingDefinition.DestPropertyPath.Elements),
-                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements), default);
+                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements), parameters);
                         }
                         else
                         {
                             bindings += target.Bind(new PropertyPath(bindingDefinition.DestPropertyPath.Elements),
-                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements), default);
+                                source, new PropertyPath(bindingDefinition.SourcePropertyPath.Elements), parameters);
                         }
                     }
 
@@ -71,12 +76,12 @@ namespace Abg.Bindings
                         if (bindingDefinition.OneTime)
                         {
                             source.Transfer(new PropertyPath(bindingDefinition.SourcePropertyPath.Elements),
-                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements), default);
+                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements), parameters);
                         }
                         else
                         {
                             bindings += source.Bind(new PropertyPath(bindingDefinition.SourcePropertyPath.Elements),
-                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements), default);
+                                target, new PropertyPath(bindingDefinition.DestPropertyPath.Elements), parameters);
                         }
                     }
                 } 

@@ -11,6 +11,24 @@ namespace Abg.Bindings
 
         public static IValueTransfer CreateTransfer(IProperty source, IProperty destination, BindingParameters parameters)
         {
+            if (parameters.Converter != null)
+            {
+                PropertyTransferer propertyTransferer = binder.Value;
+                propertyTransferer.mode = Mode.Convert;
+                propertyTransferer.sourceProperty = source;
+                propertyTransferer.converter = parameters.Converter;
+                try
+                {
+                    destination.Handle(propertyTransferer);
+                }
+                finally
+                {
+                    propertyTransferer.converter = null;
+                }
+
+                return propertyTransferer.transfer;
+            }
+
             if (source.ValueType != destination.ValueType)
             {
                 if (source.ValueType == typeof(object))
@@ -74,6 +92,7 @@ namespace Abg.Bindings
         private IValueTransfer transfer;
         private Mode mode = Mode.Direct;
         private string toStringFormat;
+        private IValueConverter converter;
 
         public void Handle<TValue>(IProperty<TValue> destination)
         {
@@ -93,6 +112,9 @@ namespace Abg.Bindings
                     break;
                 case Mode.Cast:
                     transfer = CastTransferer<TValue>.CreateCastTransfer(sourceProperty, destination);
+                    break;
+                case Mode.Convert:
+                    transfer = ConverterTransferer<TValue>.CreateConverterTransfer(sourceProperty, destination, converter);
                     break;
             }
         }
@@ -119,13 +141,51 @@ namespace Abg.Bindings
             }
         }
 
+        private class ConverterTransferer<TDestinationValue> : IPropertyHandler
+        {
+            private static readonly ThreadLocal<ConverterTransferer<TDestinationValue>> binder =
+                new ThreadLocal<ConverterTransferer<TDestinationValue>>(() => new ConverterTransferer<TDestinationValue>());
+
+            public static IValueTransfer CreateConverterTransfer(IProperty sourceProperty,
+                IProperty<TDestinationValue> destination, IValueConverter converter)
+            {
+                var t = binder.Value;
+                t.destinationProperty = destination;
+                t.converter = converter;
+                try
+                {
+                    sourceProperty.Handle(t);
+                }
+                finally
+                {
+                    t.converter = null;
+                }
+
+                return t.transfer;
+            }
+
+            private IProperty<TDestinationValue> destinationProperty;
+            private IValueConverter converter;
+            private IValueTransfer transfer;
+
+            public void Handle<TSourceValue>(IProperty<TSourceValue> sourceProperty)
+            {
+                if (converter is not IValueConverter<TSourceValue, TDestinationValue> typedConverter)
+                    throw new BindingException(
+                        $"Converter {converter.GetType()} can't convert {typeof(TSourceValue)} to {typeof(TDestinationValue)}");
+                transfer = new ConverterTransfer<TSourceValue, TDestinationValue>(
+                    sourceProperty, destinationProperty, typedConverter);
+            }
+        }
+
         private enum Mode
         {
             Direct,
             Cast,
             FromObject,
             ToObject,
-            ToString
+            ToString,
+            Convert
         }
     }
 

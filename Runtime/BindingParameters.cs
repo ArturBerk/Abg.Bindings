@@ -5,7 +5,14 @@ namespace Abg.Bindings
     public struct BindingParameters
     {
         private string format;
+        private IValueConverter converter;
         private Dictionary<string, object> parameters;
+
+        public IValueConverter Converter
+        {
+            get => converter;
+            set => converter = value;
+        }
 
         public void Set<T>(string parameterName, T parameterValue)
         {
@@ -14,6 +21,23 @@ namespace Abg.Bindings
                 format = (string)(object)parameterValue;
                 return;
             }
+
+            if (parameterName == "Converter")
+            {
+                switch (parameterValue)
+                {
+                    case IValueConverter converterValue:
+                        converter = converterValue;
+                        return;
+                    case string converterName:
+                        if (ValueConverters.TryGet(converterName, out var registeredConverter))
+                            converter = registeredConverter;
+                        else
+                            BindingDiagnostic.Error($"Value converter \'{converterName}\' is not registered");
+                        return;
+                }
+            }
+
             parameters ??= new Dictionary<string, object>();
             parameters[parameterName] = parameterValue;
         }

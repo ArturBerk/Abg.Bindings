@@ -181,3 +181,47 @@ BindingDirectionField Button #OneTime {
 BindingDirectionField Button #OneTime:hover {
     -unity-background-image-tint-color: tomato;
 }
+
+/* BindingConverterField */
+
+BindingConverterField {
+    flex-direction: row;
+    align-items: center;
+}
+
+BindingConverterField .ConverterToggle {
+    min-width: 20px;
+    padding: 10px;
+    margin: -3px;
+    border-width: 0;
+    color: grey;
+}
+
+BindingConverterField .ConverterToggleActive {
+    color: coral;
+}
+
+.ConverterEditor {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.ConverterEditor .ConverterType {
+    min-width: 80px;
+}
+
+.ConverterFields {
+    flex-grow: 1;
+    margin-left: 6px;
+}
+
+.ConverterFields .unity-base-field__label {
+    min-width: 60px;
+}
+
+BindingDefinitionField #ConverterEditorContainer {
+    flex-basis: 100%;
+    width: 100%;
+    flex-direction: row;
+}

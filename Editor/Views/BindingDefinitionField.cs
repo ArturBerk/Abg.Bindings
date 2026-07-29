@@ -30,6 +30,13 @@ namespace Abg.Bindings
 
             var directionField = this.Q<BindingDirectionField>("DirectionField");
             directionField.SetSerializedProperties(directionProperty, oneTimeProperty);
+
+            var converterProperty = property.FindPropertyRelative(nameof(BindingDefinition.Converter));
+            var converterField = this.Q<BindingConverterField>("ConverterField");
+            this.Q("ConverterEditorContainer").Add(converterField.EditorContainer);
+            converterField.SetSerializedProperty(converterProperty,
+                () => ConverterTypeResolver.ResolveValueType(sourceField.ContainerTypeProvider, sourceField.Elements),
+                () => ConverterTypeResolver.ResolveValueType(destField.ContainerTypeProvider, destField.Elements));
         }
 
         private class DataContextTypeProvider : IContainerTypeProvider
