@@ -2,10 +2,9 @@
 
 namespace Abg.Bindings
 {
-    internal class PathElement : Label
+    [UxmlElement]
+    internal partial class PathElement : Label
     {
-        public new class UxmlFactory : UxmlFactory<PathElement> {}
-        
         private string value;
         private int index;
         private readonly Label label;

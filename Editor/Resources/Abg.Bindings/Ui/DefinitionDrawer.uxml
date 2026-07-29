@@ -6,11 +6,11 @@
         xmlns:abg="Abg.Bindings"
         xsi:noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd">
     <engine:VisualElement name="DestContainer" style="flex-direction: row;">
-        <abg:BindingTargetField name="TargetField" leftConnector="false" rightConnector="true"/>
-        <abg:BindingPropertyPathField name="DestPropertyPathField" leftConnector="true" rightConnector="false"/>
+        <Abg.Bindings.BindingTargetField name="TargetField" leftConnector="false" rightConnector="true"/>
+        <Abg.Bindings.BindingPropertyPathField name="DestPropertyPathField" leftConnector="true" rightConnector="false"/>
     </engine:VisualElement>
-    <abg:BindingDirectionField name="DirectionField" style="align-self: center"/>
+    <Abg.Bindings.BindingDirectionField name="DirectionField" style="align-self: center"/>
     <engine:VisualElement name="SourceContainer">
-        <abg:BindingPropertyPathField name="SourcePropertyPathField" leftConnector="false" rightConnector="false"/>
+        <Abg.Bindings.BindingPropertyPathField name="SourcePropertyPathField" leftConnector="false" rightConnector="false"/>
     </engine:VisualElement>
 </engine:UXML>

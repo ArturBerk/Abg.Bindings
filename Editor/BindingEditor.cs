@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -48,14 +47,13 @@ namespace Abg.Bindings
 
         public Type DataContextType
         {
-            get => ((BindingBase)target).dataContextType;
+            get => BindingTypeResolver.Resolve((BindingBase)target);
             set
             {
                 Undo.RecordObject(target, "Update DataContext type");
                 ((BindingBase)target).dataContextType = value;
                 serializedObject.Update();
                 Repaint();
-                OnTypeDataChanged(value);
             }
         }
 
@@ -84,26 +82,7 @@ namespace Abg.Bindings
 
         public void OnTypeDataChanged(Type type)
         {
-            var binding = (BindingBase)target;
-            ForwardDataContextType(binding, binding.dataContextType);
-        }
-
-        private void ForwardDataContextType(BindingBase bindingBase, TypeData dataContextType)
-        {
-            if (!bindingBase.ForwardDataContext) return;
-            Transform bindingTransform = bindingBase.transform;
-            for (int i = 0; i < bindingTransform.childCount; i++)
-            {
-                Transform child = bindingTransform.GetChild(i);
-                var childBinding = child.GetComponent<BindingBase>();
-                if (childBinding != null && (childBinding.dataContextPath.Elements == null
-                                             || childBinding.dataContextPath.Elements.Length == 0))
-                {
-                    Undo.RecordObject(childBinding, "Set DataContext type");
-                    childBinding.dataContextType = dataContextType;
-                    ForwardDataContextType(childBinding, dataContextType);
-                }
-            }
+            Repaint();
         }
     }
 

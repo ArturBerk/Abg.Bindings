@@ -11,7 +11,7 @@ namespace Abg.Bindings
     internal class SelectDataContextType : PopupWindowContent
     {
         private readonly SearchField searchField;
-        private readonly TreeView treeView;
+        private readonly TreeView<int> treeView;
 
         bool m_ShouldClose;
 
@@ -66,7 +66,7 @@ namespace Abg.Bindings
         public void ForceClose() => m_ShouldClose = true;
     }
 
-    internal class DataContextTypesTreeViewItem : TreeViewItem
+    internal class DataContextTypesTreeViewItem : TreeViewItem<int>
     {
         public Type Type { get; set; }
 
@@ -78,35 +78,35 @@ namespace Abg.Bindings
         }
     }
 
-    internal class DataContextTypesTreeView : TreeView
+    internal class DataContextTypesTreeView : TreeView<int>
     {
         private readonly TypeCache.TypeCollection overrides;
         protected readonly Action<Type> selectionHandler;
 
-        public TreeViewItem Root { get; private set; }
+        public TreeViewItem<int> Root { get; private set; }
 
         public DataContextTypesTreeView(TypeCache.TypeCollection overrides,
-            Action<Type> selectionHandler) : base(new TreeViewState())
+            Action<Type> selectionHandler) : base(new TreeViewState<int>())
         {
             this.overrides = overrides;
             this.selectionHandler = selectionHandler;
             Reload();
         }
 
-        protected override bool CanMultiSelect(TreeViewItem item) => false;
+        protected override bool CanMultiSelect(TreeViewItem<int> item) => false;
 
         // internal protected virtual ReadOnlyCollection<StringTableCollection> GetStringTableCollections() => LocalizationEditorSettings.GetStringTableCollections();
         // internal protected virtual ReadOnlyCollection<AssetTableCollection> GetAssetTableCollections() => LocalizationEditorSettings.GetAssetTableCollections();
 
-        protected override TreeViewItem BuildRoot()
+        protected override TreeViewItem<int> BuildRoot()
         {
-            Root = new TreeViewItem(-1, -1);
+            Root = new TreeViewItem<int>(-1, -1);
             var id = 1;
 
-            Root.AddChild(new TreeViewItem(id++, 0, "None"));
+            Root.AddChild(new TreeViewItem<int>(id++, 0, "None"));
 
             // var groups = new (TreeViewItem, string, Type)[overrides.Count];
-            var groupItems = new Dictionary<string, TreeViewItem>();
+            var groupItems = new Dictionary<string, TreeViewItem<int>>();
             for (var index = 0; index < overrides.Count; index++)
             {
                 var o = overrides[index];
@@ -119,7 +119,7 @@ namespace Abg.Bindings
                 }
 
                 var split = a.Path.Split('/');
-                var group = default(TreeViewItem);
+                var group = default(TreeViewItem<int>);
                 for (int i = 0; i < split.Length; i++)
                 {
                     if (groupItems.TryGetValue(split[i], out var currentGroup))
@@ -128,7 +128,7 @@ namespace Abg.Bindings
                         continue;
                     }
 
-                    var newGroup = new TreeViewItem(id++, 0, split[i]);
+                    var newGroup = new TreeViewItem<int>(id++, 0, split[i]);
                     groupItems.Add(split[i], newGroup);
                     if (group != null)
                         group.AddChild(newGroup);

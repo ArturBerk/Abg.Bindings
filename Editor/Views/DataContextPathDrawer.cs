@@ -20,64 +20,79 @@ namespace Abg.Bindings
         public override VisualElement CreatePropertyGUI(SerializedProperty property)
         {
             var elementsProperty = property.FindPropertyRelative("Elements");
-            
-            var textField = new LabelField(property.displayName, GetPath(elementsProperty));
-            // textField.isReadOnly = true;
-            // textField.value = GetPath(elementsProperty);
-            
-            // textField.RegisterValueChangedCallback(evt =>
-            // {
-            //     SetPath(elementsProperty, evt.newValue);
-            // });
-            
-            textField.FieldArea.AddManipulator(new TextEditManipulator(
-                new ManipulatorActivationFilter { button = 0, clickCount = 2 },
-                () => GetPath(elementsProperty), s =>
-                {
-                    SetPath(elementsProperty, s);
-                    textField.text = GetPath(elementsProperty);
-                })
-            );
-            textField.FieldArea.AddManipulator(new ContextMenuManipulator<VisualElement>(
-                (element1, menu) => BuildContextMenu(textField, elementsProperty, menu)));
-            
+
+            var textField = new TextField(property.displayName)
+            {
+                value = GetPath(elementsProperty) ?? "",
+                isDelayed = true,
+            };
+            textField.AddToClassList(BaseField<string>.alignedFieldUssClassName);
+            textField.RegisterValueChangedCallback(evt => SetPath(elementsProperty, evt.newValue));
+            textField.AddManipulator(new ContextMenuManipulator<VisualElement>(
+                (element, menu) => BuildContextMenu(textField, elementsProperty, menu)));
+
             return textField;
         }
         
-        private void BuildContextMenu(LabelField target, SerializedProperty serializedProperty, DropdownMenu menu)
+        private void BuildContextMenu(TextField target, SerializedProperty serializedProperty, DropdownMenu menu)
         {
-            if (!target.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return;
-            var targetObject = bindingEditor.Container;
-            if (targetObject.transform.parent == null) return;
-            var parentBinding = targetObject.transform.parent.GetComponentInParent<BindingBase>();
+            bool hasProperties = AppendPropertyActions(target, serializedProperty, menu);
+            if (hasProperties)
+                menu.AppendSeparator();
+            menu.AppendAction("None",
+                OnClearContextMenuAction,
+                arg => DropdownMenuAction.Status.Normal, (serializedProperty, target));
+        }
 
-            var containerType = (Type)parentBinding.dataContextType;
-            if (containerType == null) return;
-    
+        private bool AppendPropertyActions(TextField target, SerializedProperty serializedProperty, DropdownMenu menu)
+        {
+            if (!target.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return false;
+            var targetObject = bindingEditor.Container;
+            if (targetObject.transform.parent == null) return false;
+            var parentBinding = targetObject.transform.parent.GetComponentInParent<BindingBase>();
+            if (parentBinding == null) return false;
+
+            var containerType = BindingTypeResolver.Resolve(parentBinding);
+            if (containerType == null) return false;
+
             var propertyBag = PropertyBags.InstanceForContainer(containerType);
-    
+            if (propertyBag == null) return false;
+
+            bool any = false;
             foreach (var property in propertyBag.AllProperties)
             {
                 var propertyName = property.Path.ToString();
-                var propertyMenuPath = property.ContainerType == containerType 
+                var propertyMenuPath = property.ContainerType == containerType
                     ? propertyName
                     : property.ContainerType.Name + "/" + propertyName;
                 menu.AppendAction(propertyMenuPath,
                     OnContextMenuAction,
                     arg => DropdownMenuAction.Status.Normal, (serializedProperty, property, target));
+                any = true;
             }
+            return any;
         }
-        
+
+        private void OnClearContextMenuAction(DropdownMenuAction action)
+        {
+            var (serializedProperty, textField) = ((SerializedProperty, TextField))action.userData;
+            SetPath(serializedProperty, null);
+            textField.SetValueWithoutNotify("");
+
+            if (!textField.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return;
+            bindingEditor.OnTypeDataChanged(null);
+        }
+
         private void OnContextMenuAction(DropdownMenuAction action)
         {
-            var (serializedProperty, property, labelField) = ((SerializedProperty, IProperty, LabelField))action.userData;
+            var (serializedProperty, property, textField) = ((SerializedProperty, IProperty, TextField))action.userData;
             var propertyName = property.Path.ToString();
             SetPath(serializedProperty, propertyName);
             serializedProperty.serializedObject.ApplyModifiedProperties();
-            labelField.text = propertyName;
-            
-            if (!labelField.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return;
-            bindingEditor.DataContextType = property.ValueType;
+            textField.SetValueWithoutNotify(propertyName);
+
+            if (!textField.TryGetAncestor(out IBindingEditorContextProvider bindingEditor)) return;
+            bindingEditor.OnTypeDataChanged(null);
         }
 
         private void SetPath(SerializedProperty elementsProperty, string elementsText)
@@ -127,40 +142,5 @@ namespace Abg.Bindings
             return value;
         }
 
-        private class LabelField : BaseField<bool>
-        {
-            private readonly Label labelField;
-
-            public Label Field => labelField;
-
-            public VisualElement FieldArea => this.Q("FieldArea");
-
-            public string text
-            {
-                get => labelField.text;
-                set => labelField.text = value;
-            }
-
-            public LabelField(string label, string text) : base(label, BuildFieldArea(text))
-            {
-                labelField = this.Q<Label>("FieldLabel");
-            }
-
-            private static VisualElement BuildFieldArea(string text)
-            {
-                var area = new VisualElement {name = "FieldArea"};
-                area.styleSheets.Add(Assets.BindingDrawerStyles);
-                area.AddToClassList("BackBox");
-                area.AddToClassList("PropertyPath");
-                var label = new Label(text)
-                {
-                    name = "FieldLabel",
-                    style = { minHeight = 14}
-                };
-                label.AddToClassList("PathSeparator");
-                area.Add(label);
-                return area;
-            }
-        } 
     }
 }

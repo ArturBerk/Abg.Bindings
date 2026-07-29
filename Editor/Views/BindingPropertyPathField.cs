@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using Abg.Properties;
 using UnityEditor;
@@ -12,55 +11,34 @@ namespace Abg.Bindings
         Type GetContainerType();
     }
     
-    internal class BindingPropertyPathField : VisualElement
+    [UxmlElement]
+    internal partial class BindingPropertyPathField : VisualElement
     {
-        public new class UxmlFactory : UxmlFactory<BindingPropertyPathField>
-        {
-            private readonly UxmlBoolAttributeDescription leftConnectorEnabled =
-                new UxmlBoolAttributeDescription { name = "leftConnector", defaultValue = true };
-    
-            private readonly UxmlBoolAttributeDescription rightConnectorEnabled =
-                new UxmlBoolAttributeDescription { name = "rightConnector", defaultValue = true };
-    
-            public override IEnumerable<UxmlAttributeDescription> uxmlAttributesDescription
-            {
-                get
-                {
-                    yield return leftConnectorEnabled;
-                    yield return rightConnectorEnabled;
-                }
-            }
-    
-            public override VisualElement Create(IUxmlAttributes bag, CreationContext cc)
-            {
-                var visualElement = (BindingPropertyPathField)base.Create(bag, cc);
-                visualElement.IsLeftConnectorEnabled = leftConnectorEnabled.GetValueFromBag(bag, cc);
-                visualElement.IsRightConnectorEnabled = rightConnectorEnabled.GetValueFromBag(bag, cc);
-                return visualElement;
-            }
-        }
-        
         private SerializedProperty serializedProperty;
         private SerializedProperty elementsProperty;
 
         private VisualElement container;
-        
+
         private IContainerTypeProvider containerTypeProvider;
-    
+
         public IContainerTypeProvider ContainerTypeProvider
         {
             get => containerTypeProvider;
             set => containerTypeProvider = value;
         }
-    
+
+        [UxmlAttribute("leftConnector")]
         public bool IsLeftConnectorEnabled
         {
-            set { this.Q<VisualElement>("ConnectorLeft").visible = value; }
+            get => this.Q<VisualElement>("ConnectorLeft").visible;
+            set => this.Q<VisualElement>("ConnectorLeft").visible = value;
         }
-    
+
+        [UxmlAttribute("rightConnector")]
         public bool IsRightConnectorEnabled
         {
-            set { this.Q<VisualElement>("ConnectorRight").visible = value; }
+            get => this.Q<VisualElement>("ConnectorRight").visible;
+            set => this.Q<VisualElement>("ConnectorRight").visible = value;
         }
 
         public string[] Elements

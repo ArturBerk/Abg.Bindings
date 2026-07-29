@@ -1,52 +1,29 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
-    internal class BindingTargetField : VisualElement
+    [UxmlElement]
+    internal partial class BindingTargetField : VisualElement
     {
-        public new class UxmlFactory : UxmlFactory<BindingTargetField>
-        {
-            private readonly UxmlBoolAttributeDescription leftConnectorEnabled =
-                new UxmlBoolAttributeDescription { name = "leftConnector", defaultValue = true };
-
-            private readonly UxmlBoolAttributeDescription rightConnectorEnabled =
-                new UxmlBoolAttributeDescription { name = "rightConnector", defaultValue = true };
-
-            public override IEnumerable<UxmlAttributeDescription> uxmlAttributesDescription
-            {
-                get
-                {
-                    yield return leftConnectorEnabled;
-                    yield return rightConnectorEnabled;
-                }
-            }
-
-            public override VisualElement Create(IUxmlAttributes bag, CreationContext cc)
-            {
-                var visualElement = (BindingTargetField)base.Create(bag, cc);
-                visualElement.IsLeftConnectorEnabled = leftConnectorEnabled.GetValueFromBag(bag, cc);
-                visualElement.IsRightConnectorEnabled = rightConnectorEnabled.GetValueFromBag(bag, cc);
-                return visualElement;
-            }
-        }
-
         // private readonly ObjectField targetField;
         //private readonly Label typeNameLabel;
         private readonly PathElement pathElement;
         private SerializedProperty targetProperty;
 
+        [UxmlAttribute("leftConnector")]
         public bool IsLeftConnectorEnabled
         {
-            set { this.Q<VisualElement>("ConnectorLeft").visible = value; }
+            get => this.Q<VisualElement>("ConnectorLeft").visible;
+            set => this.Q<VisualElement>("ConnectorLeft").visible = value;
         }
 
+        [UxmlAttribute("rightConnector")]
         public bool IsRightConnectorEnabled
         {
-            set { this.Q<VisualElement>("ConnectorRight").visible = value; }
+            get => this.Q<VisualElement>("ConnectorRight").visible;
+            set => this.Q<VisualElement>("ConnectorRight").visible = value;
         }
 
         public BindingTargetField()

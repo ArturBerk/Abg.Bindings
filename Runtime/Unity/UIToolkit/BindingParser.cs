@@ -11,7 +11,8 @@ namespace Abg.Bindings
         public readonly string DestinationPath;
         public readonly BindingParameters Parameters;
 
-        public BindingDefinition(string destinationPath, string bindingType, string sourcePath, BindingParameters parameters)
+        public BindingDefinition(string destinationPath, string bindingType, string sourcePath,
+            BindingParameters parameters)
         {
             SourcePath = sourcePath;
             DestinationPath = destinationPath;
@@ -19,7 +20,7 @@ namespace Abg.Bindings
             Parameters = parameters;
         }
     }
-    
+
     internal struct BindingParser
     {
         private static readonly char[] bindingDirectionOnlyChars = new[] { '+', '=' };
@@ -70,9 +71,9 @@ namespace Abg.Bindings
                 return false;
 
             definition = new BindingDefinition(
-                destinationPath.ToString(), 
-                bindingType, 
-                sourcePath.ToString(), 
+                destinationPath.ToString(),
+                bindingType,
+                sourcePath.ToString(),
                 parameters);
             return true;
         }
@@ -84,7 +85,7 @@ namespace Abg.Bindings
                 return true;
 
             parameters = default;
-            
+
             while (true)
             {
                 SkipWhiteSpaces();
@@ -170,6 +171,12 @@ namespace Abg.Bindings
             where TFilter : struct, IFilter
         {
             var position = this.position;
+            if (position >= paths.Length)
+            {
+                value = default;
+                return false;
+            }
+
             var c = paths[position];
             var index = 0;
             while (filter.Accept(c, index++) && position <= paths.Length)

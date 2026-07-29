@@ -8,7 +8,7 @@
 >
     <!--<editor:ObjectField name="Target"/>
     <engine:Label name="TypeName"/>-->
-    <abg:PathElement/>
+    <Abg.Bindings.PathElement/>
     <engine:VisualElement name="ConnectorLeft" class="ConnectorLeft"/>
     <engine:VisualElement name="ConnectorRight" class="ConnectorRight"/>
 </engine:UXML>

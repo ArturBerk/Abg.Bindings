@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEditor;
 using UnityEngine.UIElements;
 using PopupWindow = UnityEditor.PopupWindow;
@@ -10,55 +10,84 @@ namespace Abg.Bindings
     {
         public override VisualElement CreatePropertyGUI(SerializedProperty property)
         {
-            var container = new VisualElement
-            {
-                style =
-                {
-                    flexDirection = FlexDirection.Row,
-                    justifyContent = Justify.Center,
-                    alignItems = Align.Center,
-                    flexShrink = 1
-                }
-            };
-            container.AddToClassList("unity-base-field");
-            var label = new Label(property.displayName)
-            {
-                style = { flexGrow = 0, flexShrink = 0 }
-            };
-            label.AddToClassList("unity-text-element");
-            label.AddToClassList("unity-base-field__label");
-            label.AddToClassList("unity-property-field__label");
-            container.Add(label);
-            SerializedProperty typeFullNameProperty = property.FindPropertyRelative("typeFullName");
-            var stringValue = typeFullNameProperty.stringValue;
-            var type = Type.GetType(stringValue);
-            var valueLabel = new TextField()
-            {
-                style = { flexGrow = 1, flexShrink = 1, flexWrap = Wrap.Wrap },
-                value = type?.Name ?? "None",
-                isReadOnly = true,
-            };
-            container.Add(valueLabel);
-            var button = new Button()
-            {
-                style = { width = 18, height = 18, flexShrink = 0},
-                text = "<"
-            };
-            button.clickable = new Clickable(evt =>
-            {
-                var select = new SelectDataContextType(type =>
-                {
-                    typeFullNameProperty.stringValue = TypeData.GetFullName(type);
-                    valueLabel.value = type?.Name ?? "None";
-                    typeFullNameProperty.serializedObject.ApplyModifiedProperties();
-                    container.GetFirstAncestorOfType<IBindingEditorContextProvider>()?.OnTypeDataChanged(type);
-                });
-                select.Width = 200;
-                PopupWindow.Show(((VisualElement)evt.target).worldBound, select);
-            });
-            container.Add(button);
+            var typeFullNameProperty = property.FindPropertyRelative("typeFullName");
+            var field = new TypeDataField(property.displayName, typeFullNameProperty);
+            return field;
+        }
 
-            return container;
+        private class TypeDataField : BaseField<string>
+        {
+            public TypeDataField(string label, SerializedProperty typeFullNameProperty)
+                : base(label, BuildInput(out var valueLabel, out var button))
+            {
+                AddToClassList(alignedFieldUssClassName);
+
+                var type = Type.GetType(typeFullNameProperty.stringValue);
+                valueLabel.value = type?.Name ?? "None";
+                SetValueWithoutNotify(typeFullNameProperty.stringValue);
+
+                button.clickable = new Clickable(evt =>
+                {
+                    var select = new SelectDataContextType(selectedType =>
+                    {
+                        var fullName = TypeData.GetFullName(selectedType);
+                        typeFullNameProperty.stringValue = fullName;
+                        valueLabel.value = selectedType?.Name ?? "None";
+                        typeFullNameProperty.serializedObject.ApplyModifiedProperties();
+                        SetValueWithoutNotify(fullName);
+                        this.GetFirstAncestorOfType<IBindingEditorContextProvider>()?.OnTypeDataChanged(selectedType);
+                    });
+                    select.Width = 200;
+                    PopupWindow.Show(((VisualElement)evt.target).worldBound, select);
+                });
+            }
+
+            private static VisualElement BuildInput(out TextField valueLabel, out Button button)
+            {
+                var input = new VisualElement
+                {
+                    style =
+                    {
+                        flexDirection = FlexDirection.Row,
+                        alignItems = Align.Center,
+                        flexGrow = 1,
+                        flexShrink = 1,
+                        marginLeft = 0,
+                        marginRight = 0,
+                        marginTop = 0,
+                        marginBottom = 0,
+                        paddingLeft = 0,
+                        paddingRight = 0,
+                        paddingTop = 0,
+                        paddingBottom = 0,
+                    }
+                };
+
+                valueLabel = new TextField
+                {
+                    style =
+                    {
+                        flexGrow = 1, flexShrink = 1, flexWrap = Wrap.Wrap,
+                        marginLeft = 0, marginRight = 0, marginTop = 0, marginBottom = 0,
+                    },
+                    isReadOnly = true,
+                };
+                input.Add(valueLabel);
+
+                button = new Button
+                {
+                    style =
+                    {
+                        width = 18, height = 18, flexShrink = 0,
+                        marginLeft = 2, marginRight = 0, marginTop = 0, marginBottom = 0,
+                        paddingLeft = 0, paddingRight = 0, paddingTop = 0, paddingBottom = 0,
+                    },
+                    text = "<"
+                };
+                input.Add(button);
+
+                return input;
+            }
         }
     }
 }

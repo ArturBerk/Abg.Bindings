@@ -42,10 +42,6 @@ BindingDefinitionField #SourceContainer {
     -unity-background-image-tint-color: grey;
 }
 
-.PropertyPath {
-    -unity-background-image-tint-color: cornflowerblue;
-}
-
 PathElement {
     color: black;
 }

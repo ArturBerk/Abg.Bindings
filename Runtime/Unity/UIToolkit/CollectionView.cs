@@ -8,11 +8,9 @@ using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
-    public class CollectionView : BindableElement, IBindingBarrier, IPropertyObservable
+    [UxmlElement]
+    public partial class CollectionView : BindableElement, IBindingBarrier, IPropertyObservable
     {
-        public new class UxmlFactory : UxmlFactory<CollectionView, UxmlTraits> { }
-        public new class UxmlTraits : BindableElement.UxmlTraits { }
-
         private TemplateContainer template;
         private VisualElement templateContainer;
         private VisualElement elementsContainer;

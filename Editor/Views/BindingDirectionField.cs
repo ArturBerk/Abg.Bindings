@@ -3,10 +3,9 @@ using UnityEngine.UIElements;
 
 namespace Abg.Bindings
 {
-    internal class BindingDirectionField : VisualElement
+    [UxmlElement]
+    internal partial class BindingDirectionField : VisualElement
     {
-        public new class UxmlFactory : UxmlFactory<BindingDirectionField> {}
-
         private SerializedProperty directionProperty;
         private SerializedProperty oneTimeProperty;
         private readonly Button changeDirectionButton;

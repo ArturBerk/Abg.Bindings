@@ -2,12 +2,9 @@
 
 namespace Abg.Bindings
 {
-    public class ClickableElement : BindableElement
+    [UxmlElement]
+    public partial class ClickableElement : BindableElement
     {
-        public new class UxmlFactory : UxmlFactory<ClickableElement, BindableElement.UxmlTraits>
-        {
-        }
-
         private Clickable clickable;
 
         internal Clickable Clickable
