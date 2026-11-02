@@ -36,16 +36,16 @@ namespace Abg.Bindings
         
         [Conditional("DEBUG")]
         [Conditional("BINDING_DIAGNOSTIC_ENABLED")]
-        internal static void Error(string message)
+        internal static void Error(string message, object context = null)
         {
-            LogHandler?.Invoke(new LogEvent(LogLevel.Error, message));
+            LogHandler?.Invoke(new LogEvent(LogLevel.Error, message, context: context));
         }
         
         [Conditional("DEBUG")]
         [Conditional("BINDING_DIAGNOSTIC_ENABLED")]
-        internal static void Exception(Exception e, string message = null)
+        internal static void Exception(Exception e, string message = null, object context = null)
         {
-            LogHandler?.Invoke(new LogEvent(LogLevel.Error, message ?? e.Message, e));
+            LogHandler?.Invoke(new LogEvent(LogLevel.Error, message ?? e.Message, e, context));
         }
 
         [Conditional("DEBUG")]
@@ -74,12 +74,14 @@ namespace Abg.Bindings
         public readonly LogLevel Level;
         public readonly string Message;
         public readonly Exception Exception;
+        public readonly object Context;
 
-        public LogEvent(LogLevel level, string message, Exception e = null)
+        public LogEvent(LogLevel level, string message, Exception e = null, object context = null)
         {
             Level = level;
             Message = message;
             Exception = e;
+            Context = context;
         }
     }
 

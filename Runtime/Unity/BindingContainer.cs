@@ -87,11 +87,11 @@ namespace Abg.Bindings
                 } 
                 catch (BindingException e)
                 {
-                    BindingDiagnostic.Error($"Error while binding DataContext \'{source}\' to Target \'{target}\': " + e.Message);
+                    BindingDiagnostic.Error($"Error while binding DataContext \'{source}\' to Target \'{target}\': " + e.Message, target);
                 }
                 catch (Exception e)
                 {
-                    BindingDiagnostic.Exception(e);
+                    BindingDiagnostic.Exception(e, context: target);
                 }
             }
         }

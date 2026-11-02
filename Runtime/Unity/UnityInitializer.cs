@@ -41,16 +41,16 @@ namespace Abg.Bindings
             switch (evt.Level)
             {
                 case LogLevel.Info:
-                    Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, evt.Message);
+                    Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, evt.Context as Object, evt.Message);
                     break;
                 case LogLevel.Warning:
-                    Debug.LogFormat(LogType.Warning, LogOption.NoStacktrace, null, evt.Message);
+                    Debug.LogFormat(LogType.Warning, LogOption.NoStacktrace, evt.Context as Object, evt.Message);
                     break;
                 case LogLevel.Error:
                     if (evt.Exception != null)
-                        Debug.LogException(evt.Exception);
+                        Debug.LogException(evt.Exception, evt.Context as Object);
                     else
-                        Debug.LogError(evt.Message);
+                        Debug.LogError(evt.Message, evt.Context as Object);
                     break;
             }
         }
